@@ -1,0 +1,39 @@
+.PHONY: assets check test install verify-install
+
+export PYTHONDONTWRITEBYTECODE := 1
+export PYTHONPYCACHEPREFIX := /tmp/beonux-plymouth-pycache
+DESTDIR ?=
+
+assets:
+	@python3 scripts/render-assets.py
+
+check:
+	@python3 scripts/check-readme.py
+	@python3 scripts/check-plymouth.py
+	@bash -n scripts/preview-plymouth.sh
+	@bash -n PKGBUILD
+	@python3 -m py_compile scripts/render-assets.py scripts/check-plymouth.py scripts/check-readme.py
+	@echo "[check] beonux-plymouth checks passed."
+
+test: check
+	@python3 -m unittest discover -s tests -v
+	@$(MAKE) verify-install
+	@echo "[test] beonux-plymouth tests passed."
+
+install:
+	@install -dm0755 "$(DESTDIR)/usr/share/plymouth/themes/beonux"
+	@install -dm0755 "$(DESTDIR)/usr/share/plymouth/themes/beonux-porcelain"
+	@cp -a themes/beonux/. "$(DESTDIR)/usr/share/plymouth/themes/beonux/"
+	@cp -a themes/beonux-porcelain/. "$(DESTDIR)/usr/share/plymouth/themes/beonux-porcelain/"
+	@install -Dm0644 LICENSE "$(DESTDIR)/usr/share/licenses/beonux-plymouth/LICENSE"
+
+verify-install:
+	@stage="$$(mktemp -d)" && trap 'rm -rf "$$stage"' EXIT && \
+		$(MAKE) install DESTDIR="$$stage" >/dev/null && \
+		test -f "$$stage/usr/share/plymouth/themes/beonux/beonux.plymouth" && \
+		test -f "$$stage/usr/share/plymouth/themes/beonux/beonux.script" && \
+		test -f "$$stage/usr/share/plymouth/themes/beonux/logo.png" && \
+		test -f "$$stage/usr/share/plymouth/themes/beonux/logo@2x.png" && \
+		test -f "$$stage/usr/share/plymouth/themes/beonux-porcelain/beonux-porcelain.plymouth" && \
+		test -f "$$stage/usr/share/plymouth/themes/beonux-porcelain/beonux-porcelain.script" && \
+		echo "[verify-install] Staged Plymouth theme installation verified."

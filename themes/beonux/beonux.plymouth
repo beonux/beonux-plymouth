@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Beonux
+Description=Apple-inspired minimal Dusk boot splash for Beonux OS using the centered plain b mark
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/beonux
+ScriptFile=/usr/share/plymouth/themes/beonux/beonux.script
