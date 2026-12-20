@@ -17,6 +17,7 @@ PILL_SVG_TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" 
 
 
 def render_svg_text(svg_text: str, out_png: Path, width: int | None = None, height: int | None = None) -> None:
+    """Function `render_svg_text`."""
     cmd = ["rsvg-convert", "-f", "png"]
     if width:
         cmd += ["-w", str(width)]
@@ -27,6 +28,7 @@ def render_svg_text(svg_text: str, out_png: Path, width: int | None = None, heig
 
 
 def render_svg_file(svg_path: Path, out_png: Path, height: int) -> None:
+    """Function `render_svg_file`."""
     subprocess.run(
         ["rsvg-convert", "-f", "png", "-h", str(height), "-o", str(out_png), str(svg_path)],
         check=True,
@@ -43,6 +45,7 @@ def build_theme(
     entry_fill: str,
     entry_stroke: str,
 ) -> None:
+    """Function `build_theme`."""
     out_dir = ROOT / "themes" / name
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -108,6 +111,7 @@ def build_theme(
 
 
 def main() -> int:
+    """Function `main`."""
     if not shutil.which("rsvg-convert"):
         raise SystemExit("rsvg-convert is required to regenerate PNG assets from SVGs.")
     build_theme(

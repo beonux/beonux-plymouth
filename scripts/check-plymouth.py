@@ -14,11 +14,13 @@ PNG_SIG = b"\x89PNG\r\n\x1a\n"
 
 
 def fail(msg: str) -> None:
+    """Function `fail`."""
     print(f"[check-plymouth] ERROR: {msg}", file=sys.stderr)
     raise SystemExit(1)
 
 
 def png_size(path: Path) -> tuple[int, int]:
+    """Function `png_size`."""
     raw = path.read_bytes()
     if len(raw) < 24 or raw[:8] != PNG_SIG:
         fail(f"Not a valid PNG: {path.relative_to(ROOT)}")
@@ -26,6 +28,7 @@ def png_size(path: Path) -> tuple[int, int]:
 
 
 def check_theme(theme_name: str) -> int:
+    """Function `check_theme`."""
     tdir = ROOT / "themes" / theme_name
     ply = tdir / f"{theme_name}.plymouth"
     if not ply.is_file():
@@ -82,6 +85,7 @@ def check_theme(theme_name: str) -> int:
 
 
 def main() -> int:
+    """Function `main`."""
     total_imgs = 0
     for theme in ("beonux", "beonux-porcelain"):
         total_imgs += check_theme(theme)

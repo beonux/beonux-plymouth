@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestBeonuxPlymouth(unittest.TestCase):
+    """Class `TestBeonuxPlymouth`."""
     def test_validator_passes(self) -> None:
+        """Function `test_validator_passes`."""
         res = subprocess.run(
             ["python3", str(ROOT / "scripts/check-plymouth.py")],
             cwd=str(ROOT),
@@ -22,6 +24,7 @@ class TestBeonuxPlymouth(unittest.TestCase):
         self.assertIn("verified 2 themes", res.stdout)
 
     def test_dusk_and_porcelain_colors_and_hidpi(self) -> None:
+        """Function `test_dusk_and_porcelain_colors_and_hidpi`."""
         dusk = (ROOT / "themes/beonux/beonux.script").read_text(encoding="utf-8")
         porcelain = (ROOT / "themes/beonux-porcelain/beonux-porcelain.script").read_text(encoding="utf-8")
 
@@ -33,6 +36,7 @@ class TestBeonuxPlymouth(unittest.TestCase):
         self.assertIn("display_password_cb", porcelain)
 
     def test_canonical_plain_b_svg_has_no_circle(self) -> None:
+        """Function `test_canonical_plain_b_svg_has_no_circle`."""
         for name in ("beonux-symbol-white.svg", "beonux-symbol-black.svg"):
             svg = (ROOT / "assets" / name).read_text(encoding="utf-8")
             self.assertNotIn("<circle", svg)

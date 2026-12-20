@@ -37,3 +37,11 @@ verify-install:
 		test -f "$$stage/usr/share/plymouth/themes/beonux-porcelain/beonux-porcelain.plymouth" && \
 		test -f "$$stage/usr/share/plymouth/themes/beonux-porcelain/beonux-porcelain.script" && \
 		echo "[verify-install] Staged Plymouth theme installation verified."
+
+.PHONY: bench
+bench:
+	@bash scripts/bench.sh
+
+.PHONY: coverage
+coverage:
+	@bash scripts/coverage.sh
