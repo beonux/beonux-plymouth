@@ -1,0 +1,218 @@
+<!-- SPDX-License-Identifier: MIT -->
+
+<p align="center">
+  <img src="https://cloudcdn.pro/beonux-icons/v1/logos/beonux-icons.svg" alt="Beonux b logo" width="128" />
+</p>
+
+<h1 align="center">beonux-plymouth</h1>
+
+<p align="center">
+  An Apple-inspired minimal boot animation for Beonux OS, centering the plain <strong>b</strong> mark above a refined hairline progress bar.
+</p>
+
+<p align="center">
+  <a href="https://github.com/beonux/beonux-plymouth/actions"><img src="https://img.shields.io/github/actions/workflow/status/beonux/beonux-plymouth/ci.yml?event=pull_request&amp;style=for-the-badge&amp;logo=github" alt="Build" height="28" /></a>
+  <a href="https://github.com/beonux/beonux-plymouth/tree/feat/v0.0.1"><img src="https://img.shields.io/badge/source-v0.0.1-fc8d62?style=for-the-badge&amp;logo=github" alt="Source v0.0.1" height="28" /></a>
+  <a href="DEVELOPMENT.md"><img src="https://img.shields.io/badge/docs-guide-4349C8?style=for-the-badge&amp;labelColor=555555&amp;logo=readthedocs" alt="Docs" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-plymouth"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-plymouth?style=for-the-badge&amp;label=OpenSSF%20Scorecard&amp;logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge" alt="License: MIT" height="28" /></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Plymouth-0d0d18.svg?style=for-the-badge&amp;logo=linux" alt="Plymouth" height="28" /></a>
+</p>
+
+<p align="center">
+  <img src="assets/preview-beonux.png" alt="Beonux Dusk Plymouth boot splash showing the centered plain white b mark above a hairline progress bar on a deep Dusk canvas." width="100%" />
+</p>
+
+---
+
+## Contents
+
+**Getting started**
+
+- [Install](#install)
+- [Requirements](#requirements)
+- [Quick Start](#quick-start)
+
+**The beonux-plymouth ecosystem**
+
+- [The beonux-plymouth ecosystem](#the-beonux-plymouth-ecosystem)
+
+**Boot splash reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance)
+- [Ecosystem comparison](#ecosystem-comparison)
+- [Benchmarks](#benchmarks)
+- [Features](#features)
+- [Configuration](#configuration)
+- [Examples](#examples)
+
+**Operational**
+
+- [When not to use beonux-plymouth](#when-not-to-use-beonux-plymouth)
+- [Development](#development)
+- [Security](#security)
+- [Documentation](#documentation)
+- [Stability guarantees](#stability-guarantees)
+- [License](#license)
+
+---
+
+## Install
+
+Install both the Dusk (`beonux`) and Porcelain (`beonux-porcelain`) themes into `/usr/share/plymouth/themes` via `make install` or the included Arch `PKGBUILD`.
+
+```sh
+git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-plymouth.git
+cd beonux-plymouth
+sudo make install
+sudo plymouth-set-default-theme -R beonux
+```
+
+---
+
+## Requirements
+
+Runtime requires `plymouth` with the `script` module on Linux (KMS/DRM framebuffer). Regenerating PNGs from the canonical `beonux-icons` SVGs requires `rsvg-convert` and `python3` (optional `magick` for preview renders).
+
+---
+
+## Quick Start
+
+```sh
+make test
+stage=$(mktemp -d)
+make install DESTDIR="$stage"
+ls "$stage/usr/share/plymouth/themes/beonux"
+```
+
+---
+
+## The beonux-plymouth ecosystem
+
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| [beonux-plymouth](https://github.com/beonux/beonux-plymouth/tree/feat/v0.0.1) | Boot splash | Hide verbose boot text behind a calm centered `b` mark |
+| [beonux-icons](https://github.com/beonux/beonux-icons) | Canonical vector | Supplies the plain `b` mark rendered into `logo.png` and `logo@2x.png` |
+| [beonux-settings](https://github.com/beonux/beonux-settings/tree/feat/v0.0.1) | Default config | Sets `Theme=beonux` in `/etc/plymouth/plymouthd.conf` |
+
+---
+
+## Capabilities at a glance
+
+| Area | Capability | Status |
+| :--- | :--- | :--- |
+| Dusk & Porcelain | Deep `#0d0d18` Dusk default and `#f7f6f2` Porcelain light variant | Included |
+| HiDPI / Retina | Automatic `@2x` asset selection above 2200×1350 (MacBook Air 2019 & 4K) | Included |
+| LUKS2 Unlock | Minimal FileVault-style passphrase pill with lock icon and bullet dots | Included |
+| TUI Details | Press `Esc` at any point during boot to reveal kernel and systemd logs | Built-in Plymouth |
+
+---
+
+## Ecosystem comparison
+
+| Theme | Aesthetic | HiDPI | LUKS2 Prompt |
+| :--- | :---: | :---: | :---: |
+| `beonux-plymouth` | Minimal centered `b` + hairline bar | Automatic `@2x` | Pill entry + lock glyph |
+| Upstream `bgrt` | Vendor BIOS logo + spinner | Depends on firmware | Default spinner prompt |
+
+See [the comparison](docs/COMPARISON.md) for details.
+
+---
+
+## Benchmarks
+
+| Scenario | Result | Environment |
+| :--- | ---: | :--- |
+| Theme asset footprint | ~15 KB per variant | Pre-rendered crisp PNGs in initramfs |
+
+See [how to measure boot overhead](docs/BENCHMARKS.md).
+
+---
+
+## Features
+
+### Quiet, centered Apple-style startup
+
+Kernel and systemd console noise stay hidden behind a uniform Dusk (`#0d0d18`) or Porcelain (`#f7f6f2`) canvas with the plain **b** mark centered vertically and horizontally. The logo fades in smoothly at 50 Hz while an eased hairline progress bar tracks real boot progress underneath. Press **Esc** at any time to switch to the text details view.
+
+### Retina and 4K ready
+
+Displays at or above `2200×1350` automatically load `logo@2x.png` and scale the progress track and passphrase dialog cleanly—keeping the `b` razor-sharp on both Apple Retina laptops (such as the 2019 MacBook Air) and external 4K monitors.
+
+### Clean LUKS2 encryption unlock
+
+When booting an encrypted disk, the progress bar steps aside for a minimal rounded passphrase input box paired with a padlock glyph and bullet indicators, returning to the progress bar as soon as unlock completes.
+
+---
+
+## Configuration
+
+Set the default theme in `/etc/plymouth/plymouthd.conf`:
+
+```ini
+[Daemon]
+Theme=beonux
+ShowDelay=0
+DeviceTimeout=5
+```
+
+Switch to the light variant with `Theme=beonux-porcelain` and rebuild your initramfs (`mkinitcpio -P` or `mkosi`).
+
+---
+
+## Examples
+
+Preview the splash locally on a Linux console:
+
+```sh
+sudo ./scripts/preview-plymouth.sh beonux 6
+```
+
+Regenerate all 1x and 2x PNGs from the canonical SVGs:
+
+```sh
+make assets
+```
+
+---
+
+## When not to use beonux-plymouth
+
+If you prefer raw scrolling kernel logs on every boot without pressing `Esc`, omit `splash` from your kernel command line instead of installing a Plymouth theme.
+
+---
+
+## Development
+
+```sh
+make test
+```
+
+`make test` checks README structure, validates both `.plymouth` descriptors and `.script` files (balanced syntax, required callbacks, PNG dimensions, and 2x HiDPI scaling), runs [tests/test_plymouth.py](tests/test_plymouth.py), and verifies a staged `DESTDIR` installation.
+
+---
+
+## Security
+
+Plymouth runs in early userspace inside the initramfs. Every asset is pre-rendered static PNG with zero external network fetches. Report security issues privately via [SECURITY.md](SECURITY.md).
+
+---
+
+## Documentation
+
+- [Dusk theme script](themes/beonux/beonux.script)
+- [Porcelain theme script](themes/beonux-porcelain/beonux-porcelain.script)
+- [Asset generator](scripts/render-assets.py)
+- [Beonux Wiki](https://wiki.beonux.com)
+
+---
+
+## Stability guarantees
+
+Theme paths (`/usr/share/plymouth/themes/beonux` and `/usr/share/plymouth/themes/beonux-porcelain`) remain stable across `0.0.x` previews.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE). The canonical `b` mark originates from [beonux-icons](https://github.com/beonux/beonux-icons).

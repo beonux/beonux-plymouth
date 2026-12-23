@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: MIT
+// Beonux Dusk Plymouth Theme — Apple-inspired minimal boot animation
+// Displays the centered plain Beonux "b" mark above a refined hairline
+// progress bar on a deep Dusk canvas (#0d0d18). Press Esc at any time
+// for kernel/systemd TUI details.
+
+Window.SetBackgroundTopColor(0.051, 0.051, 0.094);
+Window.SetBackgroundBottomColor(0.051, 0.051, 0.094);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+hidpi = (screen_w >= 2200 || screen_h >= 1350);
+
+// ---------------------------------------------------------------------------
+// Centered Beonux "b" emblem with smooth Apple-style fade-in
+// ---------------------------------------------------------------------------
+if (hidpi) {
+    logo_img = Image("logo@2x.png");
+    bar_w = 320;
+    bar_h = 6;
+    logo_offset_y = 32;
+    bar_gap = 44;
+    dialog_w = 360;
+    dialog_h = 44;
+    bullet_step = 18;
+} else {
+    logo_img = Image("logo.png");
+    bar_w = 180;
+    bar_h = 4;
+    logo_offset_y = 18;
+    bar_gap = 28;
+    dialog_w = 240;
+    dialog_h = 32;
+    bullet_step = 12;
+}
+
+logo_w = logo_img.GetWidth();
+logo_h = logo_img.GetHeight();
+logo_sprite = Sprite(logo_img);
+logo_sprite.SetPosition((screen_w - logo_w) / 2, (screen_h - logo_h) / 2 - logo_offset_y, 10);
+logo_sprite.SetOpacity(0.0);
+
+// ---------------------------------------------------------------------------
+// Minimal hairline progress bar (hidden during password prompt)
+// ---------------------------------------------------------------------------
+bar_x = (screen_w - bar_w) / 2;
+bar_y = ((screen_h - logo_h) / 2 - logo_offset_y) + logo_h + bar_gap;
+
+track_raw = Image("track.png");
+track_sprite = Sprite(track_raw.Scale(bar_w, bar_h));
+track_sprite.SetPosition(bar_x, bar_y, 20);
+track_sprite.SetOpacity(0.0);
+
+fill_raw = Image("fill.png");
+fill_sprite = Sprite(fill_raw.Scale(bar_h, bar_h));
+fill_sprite.SetPosition(bar_x, bar_y, 21);
+fill_sprite.SetOpacity(0.0);
+
+// ---------------------------------------------------------------------------
+// Subtle status text (used for firmware/system upgrades or boot hints)
+// ---------------------------------------------------------------------------
+status_sprite = Sprite();
+status_sprite.SetZ(25);
+
+fun set_status_text(text) {
+    if (text == "" || text == NULL) {
+        status_sprite.SetOpacity(0);
+        return;
+    }
+    img = Image.Text(text, 0.72, 0.74, 0.84, 1.0, "Inter 11");
+    status_sprite.SetImage(img);
+    status_sprite.SetPosition((screen_w - img.GetWidth()) / 2, bar_y + bar_h + 18, 25);
+    status_sprite.SetOpacity(0.85);
+}
+
+// ---------------------------------------------------------------------------
+// Smooth animation state (50 Hz refresh callback)
+// ---------------------------------------------------------------------------
+state.opacity = 0.0;
+state.target_progress = 0.04;
+state.shown_progress = 0.04;
+state.mode = Plymouth.GetMode();
+state.in_dialog = 0;
+state.quitting = 0;
+
+if (state.mode == "shutdown" || state.mode == "reboot") {
+    state.target_progress = 0.85;
+    state.shown_progress = 0.85;
+} else if (state.mode == "updates" || state.mode == "system-upgrade") {
+    set_status_text("Installing Beonux OS update…");
+} else if (state.mode == "firmware-upgrade") {
+    set_status_text("Updating system firmware…");
+}
+
+fun refresh_cb() {
+    if (state.quitting == 1) {
+        state.opacity = state.opacity - 0.12;
+        if (state.opacity < 0.0) state.opacity = 0.0;
+    } else if (state.opacity < 1.0) {
+        state.opacity = state.opacity + 0.08;
+        if (state.opacity > 1.0) state.opacity = 1.0;
+    }
+
+    logo_sprite.SetOpacity(state.opacity);
+
+    if (state.in_dialog == 0) {
+        track_sprite.SetOpacity(state.opacity);
+        fill_sprite.SetOpacity(state.opacity);
+
+        // Ease progress smoothly toward kernel/systemd boot progress
+        delta = state.target_progress - state.shown_progress;
+        if (delta > 0.002) {
+            state.shown_progress = state.shown_progress + (delta * 0.18);
+        } else {
+            state.shown_progress = state.target_progress;
+        }
+        fill_w = Math.Int(bar_w * state.shown_progress);
+        if (fill_w < bar_h) fill_w = bar_h;
+        if (fill_w > bar_w) fill_w = bar_w;
+        fill_sprite.SetImage(fill_raw.Scale(fill_w, bar_h));
+    } else {
+        track_sprite.SetOpacity(0);
+        fill_sprite.SetOpacity(0);
+    }
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+fun boot_progress_cb(duration, progress) {
+    if (progress < 0.04) progress = 0.04;
+    if (progress > 1.0) progress = 1.0;
+    if (progress > state.target_progress) {
+        state.target_progress = progress;
+    }
+}
+Plymouth.SetBootProgressFunction(boot_progress_cb);
+
+// ---------------------------------------------------------------------------
+// FileVault-inspired minimal LUKS2 password dialog
+// ---------------------------------------------------------------------------
+dialog.lock = Sprite(Image("lock.png"));
+dialog.entry = Sprite(Image("entry.png").Scale(dialog_w, dialog_h));
+dialog.prompt = Sprite();
+dialog.bullet_img = Image("bullet.png");
+dialog.bullets = [];
+
+fun hide_dialog() {
+    state.in_dialog = 0;
+    dialog.lock.SetOpacity(0);
+    dialog.entry.SetOpacity(0);
+    dialog.prompt.SetOpacity(0);
+    for (i = 0; dialog.bullets[i]; i++) {
+        dialog.bullets[i].SetOpacity(0);
+    }
+}
+
+hide_dialog();
+
+fun display_normal_cb() {
+    hide_dialog();
+}
+Plymouth.SetDisplayNormalFunction(display_normal_cb);
+
+fun display_password_cb(prompt, bullets) {
+    state.in_dialog = 1;
+    box_x = (screen_w - dialog_w) / 2;
+    box_y = bar_y;
+
+    dialog.entry.SetPosition(box_x, box_y, 30);
+    dialog.entry.SetOpacity(1);
+
+    lock_w = dialog.lock.GetImage().GetWidth();
+    lock_h = dialog.lock.GetImage().GetHeight();
+    dialog.lock.SetPosition(box_x - lock_w - 12, box_y + (dialog_h - lock_h) / 2, 31);
+    dialog.lock.SetOpacity(0.9);
+
+    if (prompt == "" || prompt == NULL) prompt = "Enter disk passphrase";
+    p_img = Image.Text(prompt, 0.85, 0.87, 0.94, 1.0, "Inter 11");
+    dialog.prompt.SetImage(p_img);
+    dialog.prompt.SetPosition((screen_w - p_img.GetWidth()) / 2, box_y + dialog_h + 14, 31);
+    dialog.prompt.SetOpacity(0.9);
+
+    max_bullets = Math.Int((dialog_w - 28) / bullet_step);
+    shown = bullets;
+    if (shown > max_bullets) shown = max_bullets;
+    b_h = dialog.bullet_img.GetHeight();
+    start_x = box_x + 16;
+    b_y = box_y + (dialog_h - b_h) / 2;
+
+    for (i = 0; i < shown; i++) {
+        if (!dialog.bullets[i]) {
+            dialog.bullets[i] = Sprite(dialog.bullet_img);
+        }
+        dialog.bullets[i].SetPosition(start_x + i * bullet_step, b_y, 32);
+        dialog.bullets[i].SetOpacity(1);
+    }
+    for (i = shown; dialog.bullets[i]; i++) {
+        dialog.bullets[i].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(display_password_cb);
+
+fun display_question_cb(prompt, entry) {
+    state.in_dialog = 1;
+    set_status_text(prompt + " " + entry);
+}
+Plymouth.SetDisplayQuestionFunction(display_question_cb);
+
+fun message_cb(text) {
+    set_status_text(text);
+}
+Plymouth.SetMessageFunction(message_cb);
+
+fun quit_cb() {
+    state.quitting = 1;
+    logo_sprite.SetOpacity(0);
+    track_sprite.SetOpacity(0);
+    fill_sprite.SetOpacity(0);
+    status_sprite.SetOpacity(0);
+    hide_dialog();
+}
+Plymouth.SetQuitFunction(quit_cb);
