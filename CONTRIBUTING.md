@@ -4,3 +4,7 @@
 2. Run `make check` locally and ensure all checks pass.
 3. Add no unapproved third-party dependencies.
 4. Open a pull request against `main`.
+
+## Typography
+
+The splash uses the supplied symbol. Use Beonux Sans for promotional material. Boot diagnostics use the console font. [Beonux typography standard](https://github.com/beonux/beonux-fonts/blob/feat/v0.0.1/docs/TYPOGRAPHY.md).

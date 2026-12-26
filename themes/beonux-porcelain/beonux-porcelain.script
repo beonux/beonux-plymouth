@@ -57,7 +57,7 @@ fun set_status_text(text) {
         status_sprite.SetOpacity(0);
         return;
     }
-    img = Image.Text(text, 0.24, 0.25, 0.34, 1.0, "Inter 11");
+    img = Image.Text(text, 0.24, 0.25, 0.34, 1.0, "Beonux Sans 11");
     status_sprite.SetImage(img);
     status_sprite.SetPosition((screen_w - img.GetWidth()) / 2, bar_y + bar_h + 18, 25);
     status_sprite.SetOpacity(0.88);
@@ -156,7 +156,7 @@ fun display_password_cb(prompt, bullets) {
     dialog.lock.SetOpacity(0.9);
 
     if (prompt == "" || prompt == NULL) prompt = "Enter disk passphrase";
-    p_img = Image.Text(prompt, 0.14, 0.15, 0.22, 1.0, "Inter 11");
+    p_img = Image.Text(prompt, 0.14, 0.15, 0.22, 1.0, "Beonux Sans 11");
     dialog.prompt.SetImage(p_img);
     dialog.prompt.SetPosition((screen_w - p_img.GetWidth()) / 2, box_y + dialog_h + 14, 31);
     dialog.prompt.SetOpacity(0.9);
