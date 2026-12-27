@@ -8,6 +8,7 @@ assets:
 	@python3 scripts/render-assets.py
 
 check:
+	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
 	@python3 scripts/check-plymouth.py
 	@bash -n scripts/preview-plymouth.sh
