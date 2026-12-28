@@ -26,7 +26,8 @@ install:
 	@install -dm0755 "$(DESTDIR)/usr/share/plymouth/themes/beonux-porcelain"
 	@cp -a themes/beonux/. "$(DESTDIR)/usr/share/plymouth/themes/beonux/"
 	@cp -a themes/beonux-porcelain/. "$(DESTDIR)/usr/share/plymouth/themes/beonux-porcelain/"
-	@install -Dm0644 LICENSE "$(DESTDIR)/usr/share/licenses/beonux-plymouth/LICENSE"
+	@install -dm0755 "$(DESTDIR)/usr/share/licenses/beonux-plymouth"
+	@install -m0644 LICENSE "$(DESTDIR)/usr/share/licenses/beonux-plymouth/LICENSE"
 
 verify-install:
 	@stage="$$(mktemp -d)" && trap 'rm -rf "$$stage"' EXIT && \
@@ -45,7 +46,7 @@ bench:
 
 .PHONY: coverage
 coverage:
-	@bash scripts/coverage.sh
+	@python3 scripts/coverage.py
 
 .PHONY: lean
 lean:
