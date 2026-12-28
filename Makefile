@@ -10,6 +10,7 @@ assets:
 check:
 	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
+	@python3 scripts/check-name.py
 	@python3 scripts/check-plymouth.py
 	@bash -n scripts/preview-plymouth.sh
 	@bash -n PKGBUILD
