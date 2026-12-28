@@ -97,13 +97,13 @@ class TestRenderAssets(unittest.TestCase):
         self.render()
         drawn = self.drawn()
         for theme, logo, colours in (
-            ("beonux", "white", ("#26273c", "#f3f4f8", "#161626", "#ffffff", "#ffffff")),
-            ("beonux-porcelain", "black", ("#dcdce6", "#14131a", "#ffffff", "#14131a", "#14131a")),
+            ("beonux", "white", ("#26273c", "#f1f0f8", "#161626", "#f1f0f8", "#f1f0f8", "#f1f0f8")),
+            ("beonux-porcelain", "black", ("#dcdce6", "#14131a", "#ffffff", "#14131a", "#14131a", "#14131a")),
         ):
             source = (ROOT / f"assets/beonux-symbol-{logo}.svg").read_text(encoding="utf-8")
             for name in ("logo.png", "logo@2x.png"):
                 self.assertEqual(drawn[f"themes/{theme}/{name}"], source)
-            for name, colour in zip(("track", "fill", "entry", "lock", "bullet"), colours, strict=True):
+            for name, colour in zip(("track", "fill", "entry", "lock", "bullet", "caps@2x"), colours, strict=True):
                 self.assertIn(f'"{colour}"', drawn[f"themes/{theme}/{name}.png"], (theme, name))
 
     def test_previews_need_magick(self) -> None:

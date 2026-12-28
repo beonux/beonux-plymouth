@@ -45,11 +45,11 @@ class TestThemeChecks(unittest.TestCase):
         return err.getvalue()
 
     def test_good_themes(self) -> None:
-        """Both themes pass, and each of their 14 pictures is counted."""
+        """Both themes pass, and each of their 24 pictures is counted."""
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(check_plymouth.main(), 0)
-        self.assertIn("verified 2 themes (beonux, beonux-porcelain), 14 PNG assets", out.getvalue())
+        self.assertIn("verified 2 themes (beonux, beonux-porcelain), 24 PNG assets", out.getvalue())
 
     def test_missing_files(self) -> None:
         """A file that is not there is named."""
@@ -73,6 +73,7 @@ class TestThemeChecks(unittest.TestCase):
             ("beonux.script", r"\Z", "{", "Unbalanced braces"),
             ("beonux.script", r"\Z", "(", "Unbalanced parentheses"),
             ("beonux.script", r"Plymouth\.SetQuitFunction", "Other", "Missing callback Plymouth.SetQuitFunction"),
+            ("beonux.script", r"\Z", "Plymouth.SetMessageFunction(message_cb);\n", "Plymouth has no SetMessageFunction"),
             ("beonux.script", r'Image\("', 'Picture("', "No Image() references"),
         ):
             with self.subTest(words):
@@ -91,7 +92,7 @@ class TestThemeChecks(unittest.TestCase):
             ("lock.png", check_plymouth.PNG_SIG, "Not a valid PNG: themes/beonux/lock.png"),
             ("lock.png", b"GIF89a" + bytes(30), "Not a valid PNG: themes/beonux/lock.png"),
             ("lock.png", picture(20, 0), "Zero-sized PNG: themes/beonux/lock.png"),
-            ("logo@2x.png", picture(64, 88), "logo@2x.png (64x88) must be 2x logo.png (64x88) in beonux"),
+            ("logo@2x.png", picture(65, 89), "logo@2x.png (65x89) must be 2x logo.png (65x89) in beonux"),
         ):
             with self.subTest(words, content=content):
                 path = self.theme / name

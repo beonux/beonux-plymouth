@@ -10,6 +10,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# What a script may call, read from script.so of plymouth 26.134.222. Any other name does nothing, and says so nowhere.
+CALLS = {f"Set{name}Function" for name in (
+    "Refresh", "BootProgress", "RootMounted", "KeyboardInput", "UpdateStatus", "DisplayNormal", "DisplayPassword",
+    "DisplayQuestion", "DisplayPrompt", "ValidateInput", "DisplayHotplug", "DisplayMessage", "HideMessage", "Quit",
+    "SystemUpdate")} | {"GetMode", "GetCapslockState", "SetRefreshRate"}
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 
 
@@ -25,6 +30,32 @@ def png_size(path: Path) -> tuple[int, int]:
     if len(raw) < 24 or raw[:8] != PNG_SIG:
         fail(f"Not a valid PNG: {path.relative_to(ROOT)}")
     return struct.unpack(">II", raw[16:24])
+
+
+def check_script(script_file: Path, src: str) -> None:
+    """The brackets close, each needed function is set, and Plymouth knows every name."""
+    # Balance check for braces and parentheses (ignoring comments)
+    stripped = re.sub(r"//.*", "", src)
+    if stripped.count("{") != stripped.count("}"):
+        fail(f"Unbalanced braces in {script_file.relative_to(ROOT)}")
+    if stripped.count("(") != stripped.count(")"):
+        fail(f"Unbalanced parentheses in {script_file.relative_to(ROOT)}")
+
+    required_cbs = [
+        "Plymouth.SetRefreshFunction",
+        "Plymouth.SetBootProgressFunction",
+        "Plymouth.SetDisplayPasswordFunction",
+        "Plymouth.SetDisplayNormalFunction",
+        "Plymouth.SetDisplayMessageFunction",
+        "Plymouth.SetHideMessageFunction",
+        "Plymouth.SetQuitFunction",
+    ]
+    for cb in required_cbs:
+        if cb not in src:
+            fail(f"Missing callback {cb} in {script_file.relative_to(ROOT)}")
+
+    for call in sorted(set(re.findall(r"Plymouth\.(\w+)", stripped)) - CALLS):
+        fail(f"Plymouth has no {call}: {script_file.relative_to(ROOT)}")
 
 
 def check_theme(theme_name: str) -> int:
@@ -46,25 +77,7 @@ def check_theme(theme_name: str) -> int:
         fail(f"Missing script file: {script_file.relative_to(ROOT)}")
 
     src = script_file.read_text(encoding="utf-8")
-    # Balance check for braces and parentheses (ignoring comments)
-    stripped = re.sub(r"//.*", "", src)
-    if stripped.count("{") != stripped.count("}"):
-        fail(f"Unbalanced braces in {script_file.relative_to(ROOT)}")
-    if stripped.count("(") != stripped.count(")"):
-        fail(f"Unbalanced parentheses in {script_file.relative_to(ROOT)}")
-
-    required_cbs = [
-        "Plymouth.SetRefreshFunction",
-        "Plymouth.SetBootProgressFunction",
-        "Plymouth.SetDisplayPasswordFunction",
-        "Plymouth.SetDisplayNormalFunction",
-        "Plymouth.SetMessageFunction",
-        "Plymouth.SetQuitFunction",
-    ]
-    for cb in required_cbs:
-        if cb not in src:
-            fail(f"Missing callback {cb} in {script_file.relative_to(ROOT)}")
-
+    check_script(script_file, src)
     images = sorted(set(re.findall(r'Image\("([^"]+)"\)', src)))
     if not images:
         fail(f"No Image() references in {script_file.relative_to(ROOT)}")

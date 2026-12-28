@@ -1,221 +1,244 @@
 // SPDX-License-Identifier: MIT
-// Beonux Dusk Plymouth Theme — Apple-inspired minimal boot animation
-// Displays the centered plain Beonux "b" mark above a refined hairline
-// progress bar on a deep Dusk canvas (#0d0d18). Press Esc at any time
-// for kernel/systemd TUI details.
+// Beonux at the start, dark: the mark, a bar, and the question for the passphrase.
 
-Window.SetBackgroundTopColor(0.051, 0.051, 0.094);
-Window.SetBackgroundBottomColor(0.051, 0.051, 0.094);
+ground.r = 0.051;
+ground.g = 0.051;
+ground.b = 0.094;
+ink.r = 0.945;
+ink.g = 0.941;
+ink.b = 0.973;
+
+// The rest is the same in both themes. Sizes follow the golden row:
+// 5, 8, 13, 21, 34, 89, 233, and twice that on a screen with many pixels.
+// Press Esc for the messages of the system.
+
+Window.SetBackgroundTopColor(ground.r, ground.g, ground.b);
+Window.SetBackgroundBottomColor(ground.r, ground.g, ground.b);
 
 screen_w = Window.GetWidth();
 screen_h = Window.GetHeight();
-hidpi = (screen_w >= 2200 || screen_h >= 1350);
 
-// ---------------------------------------------------------------------------
-// Centered Beonux "b" emblem with smooth Apple-style fade-in
-// ---------------------------------------------------------------------------
-if (hidpi) {
+if (screen_w >= 2200 || screen_h >= 1350) {
+    unit = 2;
     logo_img = Image("logo@2x.png");
-    bar_w = 320;
-    bar_h = 6;
-    logo_offset_y = 32;
-    bar_gap = 44;
-    dialog_w = 360;
-    dialog_h = 44;
-    bullet_step = 18;
+    entry_img = Image("entry@2x.png");
+    lock_img = Image("lock@2x.png");
+    caps_img = Image("caps@2x.png");
+    bullet_img = Image("bullet@2x.png");
+    text_font = "Beonux Sans 26px";
 } else {
+    unit = 1;
     logo_img = Image("logo.png");
-    bar_w = 180;
-    bar_h = 4;
-    logo_offset_y = 18;
-    bar_gap = 28;
-    dialog_w = 240;
-    dialog_h = 32;
-    bullet_step = 12;
+    entry_img = Image("entry.png");
+    lock_img = Image("lock.png");
+    caps_img = Image("caps.png");
+    bullet_img = Image("bullet.png");
+    text_font = "Beonux Sans 13px";
 }
 
+// ---------------------------------------------------------------------------
+// Places. The mark, the gap and the field together stand in the middle.
+// ---------------------------------------------------------------------------
 logo_w = logo_img.GetWidth();
 logo_h = logo_img.GetHeight();
+field_w = 233 * unit;
+field_h = 34 * unit;
+bar_h = 5 * unit;
+field_x = Math.Int((screen_w - field_w) / 2);
+logo_y = Math.Int((screen_h - logo_h) / 2) - 34 * unit;
+field_y = logo_y + logo_h + 34 * unit;
+bar_y = field_y + Math.Int((field_h - bar_h) / 2);
+line_y = field_y + field_h + 13 * unit;
+bullet_x = field_x + 37 * unit;
+bullet_step = 13 * unit;
+bullet_room = 12;
+
 logo_sprite = Sprite(logo_img);
-logo_sprite.SetPosition((screen_w - logo_w) / 2, (screen_h - logo_h) / 2 - logo_offset_y, 10);
-logo_sprite.SetOpacity(0.0);
+logo_sprite.SetPosition(Math.Int((screen_w - logo_w) / 2), logo_y, 10);
+logo_sprite.SetOpacity(0);
 
-// ---------------------------------------------------------------------------
-// Minimal hairline progress bar (hidden during password prompt)
-// ---------------------------------------------------------------------------
-bar_x = (screen_w - bar_w) / 2;
-bar_y = ((screen_h - logo_h) / 2 - logo_offset_y) + logo_h + bar_gap;
-
-track_raw = Image("track.png");
-track_sprite = Sprite(track_raw.Scale(bar_w, bar_h));
-track_sprite.SetPosition(bar_x, bar_y, 20);
-track_sprite.SetOpacity(0.0);
+track_img = Image("track.png").Scale(field_w, bar_h);
+track_sprite = Sprite(track_img);
+track_sprite.SetPosition(field_x, bar_y, 20);
+track_sprite.SetOpacity(0);
 
 fill_raw = Image("fill.png");
-fill_sprite = Sprite(fill_raw.Scale(bar_h, bar_h));
-fill_sprite.SetPosition(bar_x, bar_y, 21);
-fill_sprite.SetOpacity(0.0);
+fill_sprite = Sprite();
+fill_sprite.SetPosition(field_x, bar_y, 21);
+fill_sprite.SetOpacity(0);
 
 // ---------------------------------------------------------------------------
-// Subtle status text (used for firmware/system upgrades or boot hints)
+// Lines of text under the field: 0 the question, 1 a hint, 2 the system's own
 // ---------------------------------------------------------------------------
-status_sprite = Sprite();
-status_sprite.SetZ(25);
+for (i = 0; i < 3; i++) {
+    lines[i] = Sprite();
+    shown_text[i] = "";
+}
 
-fun set_status_text(text) {
-    if (text == "" || text == NULL) {
-        status_sprite.SetOpacity(0);
+fun say(row, text) {
+    if (text == shown_text[row]) return;
+    shown_text[row] = text;
+    if (text == "") {
+        lines[row].SetOpacity(0);
         return;
     }
-    img = Image.Text(text, 0.72, 0.74, 0.84, 1.0, "Beonux Sans 11");
-    status_sprite.SetImage(img);
-    status_sprite.SetPosition((screen_w - img.GetWidth()) / 2, bar_y + bar_h + 18, 25);
-    status_sprite.SetOpacity(0.85);
+    img = Image.Text(text, ink.r, ink.g, ink.b, 1, text_font);
+    lines[row].SetImage(img);
+    lines[row].SetPosition(Math.Int((screen_w - img.GetWidth()) / 2), line_y + row * 21 * unit, 31);
+    lines[row].SetOpacity(1);
 }
 
 // ---------------------------------------------------------------------------
-// Smooth animation state (50 Hz refresh callback)
+// The field
 // ---------------------------------------------------------------------------
-state.opacity = 0.0;
-state.target_progress = 0.04;
-state.shown_progress = 0.04;
-state.mode = Plymouth.GetMode();
-state.in_dialog = 0;
-state.quitting = 0;
+entry_sprite = Sprite(entry_img);
+entry_sprite.SetPosition(field_x, field_y, 30);
+lock_sprite = Sprite(lock_img);
+lock_sprite.SetPosition(field_x + 8 * unit, field_y + Math.Int((field_h - lock_img.GetHeight()) / 2), 31);
+caps_sprite = Sprite(caps_img);
+caps_sprite.SetPosition(field_x + field_w - 8 * unit - caps_img.GetWidth(),
+                        field_y + Math.Int((field_h - caps_img.GetHeight()) / 2), 31);
+answer_sprite = Sprite();
+for (i = 0; i < bullet_room; i++) {
+    dots[i] = Sprite(bullet_img);
+    dots[i].SetPosition(bullet_x + i * bullet_step,
+                        field_y + Math.Int((field_h - bullet_img.GetHeight()) / 2), 32);
+    dots[i].SetOpacity(0);
+}
 
-if (state.mode == "shutdown" || state.mode == "reboot") {
-    state.target_progress = 0.85;
-    state.shown_progress = 0.85;
-} else if (state.mode == "updates" || state.mode == "system-upgrade") {
-    set_status_text("Installing Beonux OS update…");
-} else if (state.mode == "firmware-upgrade") {
-    set_status_text("Updating system firmware…");
+state.opacity = 0;
+state.target = 0.04;
+state.shown = 0.04;
+state.asking = 0;
+state.typed = 0;
+state.wrong = 0;
+state.mode = Plymouth.GetMode();
+
+fun show_field(on) {
+    state.asking = on;
+    entry_sprite.SetOpacity(on);
+    lock_sprite.SetOpacity(on);
+    answer_sprite.SetOpacity(on);
+    if (on == 0) caps_sprite.SetOpacity(0);
+}
+
+// A long answer fills the field. From then on the last dot changes with every
+// key, so that a person still sees that each one counts.
+fun show_dots(count) {
+    for (i = 0; i < bullet_room; i++) {
+        if (i < count) dots[i].SetOpacity(1);
+        else dots[i].SetOpacity(0);
+    }
+    if (count > bullet_room && (count - bullet_room) % 2 == 1) {
+        dots[bullet_room - 1].SetOpacity(0.4);
+    }
+}
+
+show_field(0);
+
+// ---------------------------------------------------------------------------
+// Movement, fifty times a second
+// ---------------------------------------------------------------------------
+fun show_caps() {
+    if (Plymouth.GetCapslockState()) {
+        caps_sprite.SetOpacity(1);
+        say(1, "Caps Lock is on.");
+        return;
+    }
+    caps_sprite.SetOpacity(0);
+    if (state.wrong >= 2) say(1, "You can also type your recovery key.");
+    else say(1, "");
+}
+
+fun show_bar() {
+    state.shown = state.shown + (state.target - state.shown) * 0.18;
+    width = Math.Int(field_w * state.shown);
+    if (width < bar_h) width = bar_h;
+    if (width > field_w) width = field_w;
+    if (width != state.width) {
+        state.width = width;
+        fill_sprite.SetImage(fill_raw.Scale(width, bar_h));
+    }
 }
 
 fun refresh_cb() {
-    if (state.quitting == 1) {
-        state.opacity = state.opacity - 0.12;
-        if (state.opacity < 0.0) state.opacity = 0.0;
-    } else if (state.opacity < 1.0) {
-        state.opacity = state.opacity + 0.08;
-        if (state.opacity > 1.0) state.opacity = 1.0;
-    }
-
+    state.opacity = state.opacity + 0.08;
+    if (state.opacity > 1) state.opacity = 1;
     logo_sprite.SetOpacity(state.opacity);
-
-    if (state.in_dialog == 0) {
-        track_sprite.SetOpacity(state.opacity);
-        fill_sprite.SetOpacity(state.opacity);
-
-        // Ease progress smoothly toward kernel/systemd boot progress
-        delta = state.target_progress - state.shown_progress;
-        if (delta > 0.002) {
-            state.shown_progress = state.shown_progress + (delta * 0.18);
-        } else {
-            state.shown_progress = state.target_progress;
-        }
-        fill_w = Math.Int(bar_w * state.shown_progress);
-        if (fill_w < bar_h) fill_w = bar_h;
-        if (fill_w > bar_w) fill_w = bar_w;
-        fill_sprite.SetImage(fill_raw.Scale(fill_w, bar_h));
-    } else {
+    if (state.asking) {
         track_sprite.SetOpacity(0);
         fill_sprite.SetOpacity(0);
+        if (state.secret) show_caps();
+        return;
     }
+    show_bar();
+    track_sprite.SetOpacity(state.opacity);
+    fill_sprite.SetOpacity(state.opacity);
 }
 Plymouth.SetRefreshFunction(refresh_cb);
 
 fun boot_progress_cb(duration, progress) {
-    if (progress < 0.04) progress = 0.04;
-    if (progress > 1.0) progress = 1.0;
-    if (progress > state.target_progress) {
-        state.target_progress = progress;
-    }
+    if (progress > 1) progress = 1;
+    if (progress > state.target) state.target = progress;
 }
 Plymouth.SetBootProgressFunction(boot_progress_cb);
 
 // ---------------------------------------------------------------------------
-// FileVault-inspired minimal LUKS2 password dialog
+// Questions. The system's own words name a partition; ours say what to do.
+// It asks again only after an answer that did not open the disk.
 // ---------------------------------------------------------------------------
-dialog.lock = Sprite(Image("lock.png"));
-dialog.entry = Sprite(Image("entry.png").Scale(dialog_w, dialog_h));
-dialog.prompt = Sprite();
-dialog.bullet_img = Image("bullet.png");
-dialog.bullets = [];
-
-fun hide_dialog() {
-    state.in_dialog = 0;
-    dialog.lock.SetOpacity(0);
-    dialog.entry.SetOpacity(0);
-    dialog.prompt.SetOpacity(0);
-    for (i = 0; dialog.bullets[i]; i++) {
-        dialog.bullets[i].SetOpacity(0);
-    }
-}
-
-hide_dialog();
-
-fun display_normal_cb() {
-    hide_dialog();
-}
-Plymouth.SetDisplayNormalFunction(display_normal_cb);
-
 fun display_password_cb(prompt, bullets) {
-    state.in_dialog = 1;
-    box_x = (screen_w - dialog_w) / 2;
-    box_y = bar_y;
-
-    dialog.entry.SetPosition(box_x, box_y, 30);
-    dialog.entry.SetOpacity(1);
-
-    lock_w = dialog.lock.GetImage().GetWidth();
-    lock_h = dialog.lock.GetImage().GetHeight();
-    dialog.lock.SetPosition(box_x - lock_w - 12, box_y + (dialog_h - lock_h) / 2, 31);
-    dialog.lock.SetOpacity(0.9);
-
-    if (prompt == "" || prompt == NULL) prompt = "Enter disk passphrase";
-    p_img = Image.Text(prompt, 0.85, 0.87, 0.94, 1.0, "Beonux Sans 11");
-    dialog.prompt.SetImage(p_img);
-    dialog.prompt.SetPosition((screen_w - p_img.GetWidth()) / 2, box_y + dialog_h + 14, 31);
-    dialog.prompt.SetOpacity(0.9);
-
-    max_bullets = Math.Int((dialog_w - 28) / bullet_step);
-    shown = bullets;
-    if (shown > max_bullets) shown = max_bullets;
-    b_h = dialog.bullet_img.GetHeight();
-    start_x = box_x + 16;
-    b_y = box_y + (dialog_h - b_h) / 2;
-
-    for (i = 0; i < shown; i++) {
-        if (!dialog.bullets[i]) {
-            dialog.bullets[i] = Sprite(dialog.bullet_img);
-        }
-        dialog.bullets[i].SetPosition(start_x + i * bullet_step, b_y, 32);
-        dialog.bullets[i].SetOpacity(1);
+    if (state.asking == 0) {
+        if (state.typed > 0) state.wrong = state.wrong + 1;
+        state.secret = 1;
+        show_field(1);
+        if (state.wrong > 0) say(0, "That did not open the disk. Please try again.");
+        else say(0, "Type your passphrase.");
     }
-    for (i = shown; dialog.bullets[i]; i++) {
-        dialog.bullets[i].SetOpacity(0);
-    }
+    state.typed = bullets;
+    show_dots(bullets);
 }
 Plymouth.SetDisplayPasswordFunction(display_password_cb);
 
 fun display_question_cb(prompt, entry) {
-    state.in_dialog = 1;
-    set_status_text(prompt + " " + entry);
+    state.secret = 0;
+    show_field(1);
+    say(0, prompt);
+    img = Image.Text(entry, ink.r, ink.g, ink.b, 1, text_font);
+    answer_sprite.SetImage(img);
+    answer_sprite.SetPosition(bullet_x, field_y + Math.Int((field_h - img.GetHeight()) / 2), 32);
 }
 Plymouth.SetDisplayQuestionFunction(display_question_cb);
 
-fun message_cb(text) {
-    set_status_text(text);
+fun display_normal_cb() {
+    show_field(0);
+    show_dots(0);
+    say(0, "");
+    say(1, "");
 }
-Plymouth.SetMessageFunction(message_cb);
+Plymouth.SetDisplayNormalFunction(display_normal_cb);
 
+fun message_cb(text) {
+    say(2, text);
+}
+Plymouth.SetDisplayMessageFunction(message_cb);
+
+fun hide_message_cb(text) {
+    if (text == shown_text[2]) say(2, "");
+}
+Plymouth.SetHideMessageFunction(hide_message_cb);
+
+if (state.mode == "shutdown" || state.mode == "reboot") {
+    state.target = 0.85;
+    state.shown = 0.85;
+} else if (state.mode == "updates" || state.mode == "system-upgrade") {
+    say(0, "Installing an update. Please leave the computer on.");
+} else if (state.mode == "firmware-upgrade") {
+    say(0, "Updating the firmware. Please leave the computer on.");
+}
+
+// The mark stays until the sign-in screen takes its place.
 fun quit_cb() {
-    state.quitting = 1;
-    logo_sprite.SetOpacity(0);
-    track_sprite.SetOpacity(0);
-    fill_sprite.SetOpacity(0);
-    status_sprite.SetOpacity(0);
-    hide_dialog();
+    display_normal_cb();
 }
 Plymouth.SetQuitFunction(quit_cb);
