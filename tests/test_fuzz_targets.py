@@ -24,7 +24,7 @@ runpy.run_path(sys.argv[1], run_name="__main__")
 class TestFuzzTargets(unittest.TestCase):
     """Both targets, with the seeds in Git."""
 
-    def test_seeds(self) -> None:
+    def test_no_seed_breaks_a_target(self) -> None:
         """No seed breaks a target."""
         for target in TARGETS:
             folder = ROOT / "fuzz/corpus" / target.__name__.removeprefix("fuzz_")
@@ -45,7 +45,7 @@ class TestFuzzTargets(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invariant violated"):
                 fuzz_observability_and_config.check(b"")
 
-    def test_start(self) -> None:
+    def test_a_target_starts_with_and_without_the_fuzzer(self) -> None:
         """With the fuzzer, a target hands over its check and starts; without it, it ends well."""
         for target in TARGETS:
             fuzzer = types.SimpleNamespace(Setup=mock.Mock(), Fuzz=mock.Mock())

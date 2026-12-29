@@ -87,12 +87,12 @@ class TestRenderAssets(unittest.TestCase):
         calls = map(json.loads, self.log.read_text(encoding="utf-8").splitlines())
         return {Path(out).relative_to(self.root).as_posix(): text for out, text in calls}
 
-    def test_same_pictures_as_committed(self) -> None:
+    def test_it_draws_the_committed_pictures(self) -> None:
         """It draws the pictures that the themes have, each in the committed size."""
         self.assertIn("Rendered Dusk (beonux) and Porcelain (beonux-porcelain)", self.render())
         self.assertEqual(pictures(self.root), pictures(ROOT))
 
-    def test_colours(self) -> None:
+    def test_each_theme_has_its_own_logo_and_colours(self) -> None:
         """Each theme gets its own logo and its own colours."""
         self.render()
         drawn = self.drawn()
@@ -119,7 +119,7 @@ class TestRenderAssets(unittest.TestCase):
             for name in ("logo", "track", "fill"):
                 self.assertIn(str(self.root / f"themes/{theme}/{name}.png"), args)
 
-    def test_failed_program_stops_it(self) -> None:
+    def test_a_failed_program_stops_it(self) -> None:
         """When a picture cannot be drawn, it stops and does not say that all is well."""
         for name in ("logo.png", "bullet.png"):
             with self.subTest(name):
@@ -129,7 +129,7 @@ class TestRenderAssets(unittest.TestCase):
                     render_assets.main()
                 self.assertEqual((stop.exception.returncode, out.getvalue()), (3, ""))
 
-    def test_started_without_rsvg_convert(self) -> None:
+    def test_without_rsvg_convert_it_says_what_is_missing(self) -> None:
         """Started by itself without rsvg-convert, it says what is missing and draws nothing."""
         (self.bin / "rsvg-convert").unlink()
         before = pictures(ROOT)
