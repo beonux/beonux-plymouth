@@ -28,12 +28,21 @@ class TestBeonuxPlymouth(unittest.TestCase):
         dusk = (ROOT / "themes/beonux/beonux.script").read_text(encoding="utf-8")
         porcelain = (ROOT / "themes/beonux-porcelain/beonux-porcelain.script").read_text(encoding="utf-8")
 
-        self.assertIn("Window.SetBackgroundTopColor(0.051, 0.051, 0.094)", dusk)
-        self.assertIn("Window.SetBackgroundTopColor(0.969, 0.965, 0.949)", porcelain)
+        self.assertIn("ground.r = 0.051;\nground.g = 0.051;\nground.b = 0.094;\n", dusk)
+        self.assertIn("ground.r = 0.969;\nground.g = 0.965;\nground.b = 0.949;\n", porcelain)
         self.assertIn('Image("logo@2x.png")', dusk)
         self.assertIn('Image("logo@2x.png")', porcelain)
         self.assertIn("display_password_cb", dusk)
         self.assertIn("display_password_cb", porcelain)
+
+    def test_only_the_colours_differ(self) -> None:
+        """After the lines with the colours, both scripts are the same."""
+        rest = [
+            (ROOT / f"themes/{name}/{name}.script").read_text(encoding="utf-8").split("ink.b = ")[1].split("\n", 1)[1]
+            for name in ("beonux", "beonux-porcelain")
+        ]
+        self.assertIn("fun display_password_cb", rest[0])
+        self.assertEqual(*rest)
 
     def test_canonical_plain_b_svg_has_no_circle(self) -> None:
         """Function `test_canonical_plain_b_svg_has_no_circle`."""
