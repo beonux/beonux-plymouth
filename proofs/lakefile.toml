@@ -1,6 +1,0 @@
-name = "beonuxplymouthproofs"
-version = "0.0.1"
-defaultTargets = ["BeonuxPlymouthProofs"]
-
-[[lean_lib]]
-name = "BeonuxPlymouthProofs"
