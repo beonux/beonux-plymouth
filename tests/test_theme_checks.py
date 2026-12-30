@@ -44,14 +44,14 @@ class TestThemeChecks(unittest.TestCase):
         self.assertEqual(stop.exception.code, 1)
         return err.getvalue()
 
-    def test_good_themes(self) -> None:
+    def test_both_themes_pass_and_every_picture_is_counted(self) -> None:
         """Both themes pass, and each of their 24 pictures is counted."""
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(check_plymouth.main(), 0)
         self.assertIn("verified 2 themes (beonux, beonux-porcelain), 24 PNG assets", out.getvalue())
 
-    def test_missing_files(self) -> None:
+    def test_a_missing_file_is_named(self) -> None:
         """A file that is not there is named."""
         for name, words in (
             ("beonux.plymouth", "Missing theme descriptor: themes/beonux/beonux.plymouth"),
@@ -65,7 +65,7 @@ class TestThemeChecks(unittest.TestCase):
                 self.assertIn(words, self.complaint())
                 path.write_bytes(before)
 
-    def test_faults_in_text(self) -> None:
+    def test_a_fault_in_a_theme_file_is_named(self) -> None:
         """A fault in the descriptor or the script is named."""
         for name, old, new, words in (
             ("beonux.plymouth", r"\[script\]", "[other]", "Missing required sections"),
@@ -85,7 +85,7 @@ class TestThemeChecks(unittest.TestCase):
                 self.assertIn(words, self.complaint())
                 path.write_text(before, encoding="utf-8")
 
-    def test_faults_in_pictures(self) -> None:
+    def test_a_fault_in_a_picture_is_named(self) -> None:
         """A picture that is not a PNG, has no size or is too small is named."""
         for name, content, words in (
             ("lock.png", b"", "Not a valid PNG: themes/beonux/lock.png"),

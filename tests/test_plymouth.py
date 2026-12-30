@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class TestBeonuxPlymouth(unittest.TestCase):
     """Class `TestBeonuxPlymouth`."""
-    def test_validator_passes(self) -> None:
-        """Function `test_validator_passes`."""
+    def test_the_themes_pass_their_check(self) -> None:
+        """Function `test_the_themes_pass_their_check`."""
         res = subprocess.run(
             ["python3", str(ROOT / "scripts/check-plymouth.py")],
             cwd=str(ROOT),
@@ -23,8 +23,8 @@ class TestBeonuxPlymouth(unittest.TestCase):
         )
         self.assertIn("verified 2 themes", res.stdout)
 
-    def test_dusk_and_porcelain_colors_and_hidpi(self) -> None:
-        """Function `test_dusk_and_porcelain_colors_and_hidpi`."""
+    def test_both_themes_have_their_colours_and_sharp_pictures(self) -> None:
+        """Function `test_both_themes_have_their_colours_and_sharp_pictures`."""
         dusk = (ROOT / "themes/beonux/beonux.script").read_text(encoding="utf-8")
         porcelain = (ROOT / "themes/beonux-porcelain/beonux-porcelain.script").read_text(encoding="utf-8")
 
