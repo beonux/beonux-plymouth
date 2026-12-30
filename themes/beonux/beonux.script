@@ -49,7 +49,7 @@ logo_y = Math.Int((screen_h - logo_h) / 2) - 34 * unit;
 field_y = logo_y + logo_h + 34 * unit;
 bar_y = field_y + Math.Int((field_h - bar_h) / 2);
 line_y = field_y + field_h + 13 * unit;
-bullet_x = field_x + 37 * unit;
+bullet_x = field_x + (8 + 21 + 8) * unit;
 bullet_step = 13 * unit;
 bullet_room = 12;
 
