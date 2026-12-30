@@ -1,0 +1,8 @@
+post_install() {
+    echo "Activate with: sudo plymouth-set-default-theme -R beonux"
+    echo "Light variant: sudo plymouth-set-default-theme -R beonux-porcelain"
+}
+
+post_upgrade() {
+    post_install
+}
