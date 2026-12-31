@@ -11,6 +11,7 @@ You need Git, Make and Python 3.12 or later. Everything else is named beside the
 | Package for Debian, Fedora, Arch | `scripts/release.sh source`, `scripts/release.sh sums`, then the command in [pkg/try.sh](pkg/try.sh) | The package builds, brings the right files, is known to Plymouth, and leaves nothing when it is removed. Needs Docker |
 | make complexity | `make complexity` | No function is hard to read. Needs `cargo install --locked rust-code-analysis-cli --version =0.0.25` |
 | Python lint | `ruff check .` | Faults that ruff finds, by [ruff.toml](ruff.toml) |
+| Licence of every file | `make licences` | Needs reuse 6.3.0 |
 | Release | `scripts/release.sh twice` | The same commit gives the same files |
 
 `make check` is the quick part of `make test`. `make assets` draws the pictures again, `make sbom` lists the files of the repository. CodeQL, Scorecard and the fuzzing run on GitHub only.
@@ -18,6 +19,8 @@ You need Git, Make and Python 3.12 or later. Everything else is named beside the
 ## Tests
 
 [tests](tests) uses the standard library of Python. A test of a check makes the fault and looks that it is named.
+
+[.pre-commit-config.yaml](.pre-commit-config.yaml) runs `make check` before a commit and `make test` before a push. The container in [.devcontainer](.devcontainer) has every program for both, and CI builds and uses it.
 
 ## Release
 

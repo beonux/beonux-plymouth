@@ -1,4 +1,4 @@
-.PHONY: complexity assets check test install verify-install
+.PHONY: licences complexity assets check test install verify-install
 
 export PYTHONDONTWRITEBYTECODE := 1
 export PYTHONPYCACHEPREFIX := /tmp/beonux-plymouth-pycache
@@ -18,9 +18,9 @@ check:
 	@python3 scripts/check_names.py
 	@python3 -I scripts/check_links.py
 	@python3 -I scripts/check_versions.py
+	@python3 -I scripts/check_dependencies.py
 	@python3 scripts/check-plymouth.py
 	@bash -n scripts/preview-plymouth.sh
-	@bash -n PKGBUILD
 	@python3 -m py_compile scripts/render-assets.py scripts/check-plymouth.py scripts/check-readme.py
 	@echo "[check] beonux-plymouth checks passed."
 
@@ -56,10 +56,10 @@ bench:
 coverage:
 	@python3 scripts/coverage.py
 
-.PHONY: telemetry
-telemetry:
-	@python3 scripts/observability.py
-
 .PHONY: sbom
 sbom:
 	@python3 scripts/sbom.py --verify
+
+# Every file names its licence. Needs reuse 6.3.0.
+licences:
+	@reuse lint -q

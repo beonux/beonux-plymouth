@@ -1,48 +1,26 @@
-# Operations Runbook: Beonux Plymouth Boot Splash Themes (`beonux-plymouth`)
+# Runbook
 
-## Purpose
+What to do when the start screen, a check or a release goes wrong.
 
-This runbook defines deterministic verification, release readiness,
-observability, and rollback procedures for `beonux/beonux-plymouth`.
+## The Computer Shows No Picture, or No Question for the Passphrase
 
-## Local Verification Checklist
+1. Press **Esc**. The messages of the system show, and the question for the passphrase with them. Type it there.
+2. If the screen stays black, start once without the picture: in the start menu, take `splash` off the command line of the kernel.
+3. Go back to the theme of your system: `sudo plymouth-set-default-theme -R bgrt`.
+4. Report it with the version of Plymouth and a photo.
 
-Run every verification gate from the repository root:
+## Plymouth Changed a Call
 
-```bash
-make test
-make coverage
-make bench
-make sbom
-make telemetry
-```
+A call that Plymouth does not know does nothing and says nothing. `make check` compares each call with the list in `scripts/check-plymouth.py`, which was read from one version of Plymouth. When a new version has other calls, read them from its `script.so`, correct the list, and look at the start screen on a computer.
 
-## Telemetry and SBOM Contracts
+## A Package Fails in CI
 
-### Telemetry (`beonux.telemetry.v1`)
+Run the same container here, as [Packaging](packaging.md) shows. The message names the file that is missing or too many.
 
-`python3 scripts/observability.py` emits a deterministic JSON document
-recording:
+## A Bad Release
 
-- `fuzz_targets`: number of ClusterFuzzLite targets under `fuzz/`.
-- `workflows` and `workflows_sha_pinned`: strict 40-character SHA pinning audit.
-- `reuse_present` and `licenses_dir`: REUSE 3.3 compliance status.
-- `sbom_generator`, `architecture_doc`, `threat_model_doc`, `runbook_doc`:
-  supply-chain and governance readiness flags.
+The files of a release never change. Publish the next version with the repair, and write into the notes of the bad one which version repairs it. A package manager can go back to the version before; the theme in the start files stays until `plymouth-set-default-theme -R` runs again.
 
-### Deterministic SBOM (`SPDX-2.3`)
+## A Check Fails
 
-`python3 scripts/sbom.py` generates a byte-deterministic SPDX 2.3 JSON
-bill of materials with SHA-256 digests for every tracked source file and
-verifies double-run byte identity via `--verify`.
-
-## Incident Response and Rollback
-
-1. **Failed CI or Regression:** Halt merge on `feat/v0.0.1`, inspect failing
-   gate logs, reproduce locally with `make test` / `make coverage`,
-   and fix root cause before re-pushing signed commits.
-2. **Supply-Chain Alert:** Rotate credentials if needed, audit workflow SHAs
-   via `python3 scripts/observability.py`, regenerate and compare SPDX SBOM
-   digests via `python3 scripts/sbom.py --verify`.
-3. **Runtime / Boot Regression (OS Components):** Rely on automatic A/B
-   rollback to the last known-good verified slot and inspect health telemetry.
+[DEVELOPMENT.md](../DEVELOPMENT.md) has the command for each. Repair the cause, and never lower a limit.

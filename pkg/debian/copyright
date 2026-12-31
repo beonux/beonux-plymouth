@@ -5,7 +5,12 @@ Source: https://github.com/beonux/beonux-plymouth
 Files: *
 Copyright: 2026 Sebastien Rousseau and Beonux contributors
 License: Expat or Apache-2.0
-Comment: The mark in the pictures is the logo of Beonux.
+
+Files: assets/beonux-symbol-*.svg themes/*/logo*.png
+Copyright: 2026 Sebastien Rousseau
+License: beonux-logo
+ All rights reserved. This is the logo of Beonux, a trademark of Sebastien
+ Rousseau. The terms are in the LICENSE of beonux/beonux-icons.
 
 License: Expat
  MIT License

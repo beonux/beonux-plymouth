@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Every page writes the name as the brand does: Beonux.
 
 Code, addresses, names of packages and quoted words stay as they are.

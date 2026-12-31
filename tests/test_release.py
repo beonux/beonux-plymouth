@@ -40,7 +40,7 @@ class TestRelease(unittest.TestCase):
             shutil.copy2(ROOT / name, self.copy / name)
         self.run_in_copy("git", "init", "-q")
         self.run_in_copy("git", "add", "-A")
-        self.run_in_copy("git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+        self.run_in_copy("git", "-c", "user.name=Sebastien Rousseau", "-c", "user.email=t@example.invalid",
                          "-c", "commit.gpgsign=false", "commit", "-q", "-m", "test")
 
     def run_in_copy(self, *words: str) -> str:
@@ -63,10 +63,18 @@ class TestRelease(unittest.TestCase):
         self.assertTrue(any(name.endswith("/Makefile") for name in names))
 
     def test_the_notes_are_those_of_the_version(self) -> None:
-        """What the changelog says about this version, without its heading."""
+        """The four parts of the standard, with the changelog, the commits and the checksums in them."""
+        early = subprocess.run(["scripts/release.sh", "notes"], cwd=self.copy, capture_output=True, check=False)
+        self.assertEqual(early.returncode, 1, "without checksums there are no notes")
+        self.run_in_copy("scripts/release.sh", "source")
+        sums = self.run_in_copy("scripts/release.sh", "sums")
         notes = self.run_in_copy("scripts/release.sh", "notes")
-        self.assertTrue(notes.strip().startswith("- "))
-        self.assertNotIn("## [", notes)
+        self.assertEqual(re.findall(r"^## .*", notes, re.MULTILINE), ["## Highlights ⭐️", "## What's Changed", "## Checksums"])
+        self.assertRegex(notes, r"## What's Changed\n\n\* test by @\S+ in https://\S+/commit/[0-9a-f]{40}\n")
+        self.assertIn(f"```text\n{sums}```", notes)
+        self.assertTrue(notes.rstrip().endswith("/commits/v0.0.1"), notes[-90:])
+        self.run_in_copy("git", "-c", "tag.gpgsign=false", "tag", "v0.0.0")
+        self.assertIn("/compare/v0.0.0...v0.0.1", self.run_in_copy("scripts/release.sh", "notes"))
 
     def test_an_unknown_part_is_refused(self) -> None:
         """A word that release.sh does not know ends with 2."""

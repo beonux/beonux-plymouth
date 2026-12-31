@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Render crisp Dusk and Porcelain PNG assets for beonux-plymouth from the canonical plain b SVG."""
 
 from __future__ import annotations

@@ -16,7 +16,7 @@
   <a href="DEVELOPMENT.md"><img src="https://img.shields.io/badge/docs-guide-4349C8?style=for-the-badge&amp;labelColor=555555&amp;logo=readthedocs" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-plymouth"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-plymouth?style=for-the-badge&amp;label=OpenSSF%20Scorecard&amp;logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
   <a href="https://www.bestpractices.dev/projects/19069"><img src="https://img.shields.io/cii/percentage/19069?style=for-the-badge&amp;label=OpenSSF%20Best%20Practices&amp;logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge" alt="License: MIT" height="28" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=for-the-badge" alt="License: MIT OR Apache-2.0" height="28" /></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Plymouth-0d0d18.svg?style=for-the-badge&amp;logo=linux" alt="Plymouth" height="28" /></a>
 </p>
 
@@ -60,7 +60,7 @@
 
 ## Install
 
-Install both the Dusk (`beonux`) and Porcelain (`beonux-porcelain`) themes into `/usr/share/plymouth/themes` via `make install` or the included Arch `PKGBUILD`.
+Install both the Dusk (`beonux`) and Porcelain (`beonux-porcelain`) themes into `/usr/share/plymouth/themes` with `make install`. [`pkg/`](pkg/) has recipes for Arch, Debian and Fedora.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-plymouth.git
@@ -247,4 +247,4 @@ Theme paths (`/usr/share/plymouth/themes/beonux` and `/usr/share/plymouth/themes
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The canonical `b` mark originates from [beonux-icons](https://github.com/beonux/beonux-icons).
+MIT OR Apache-2.0, at your option: see [LICENSE](LICENSE). The logo in the pictures is not under it: all rights reserved, as [beonux-icons](https://github.com/beonux/beonux-icons) says.

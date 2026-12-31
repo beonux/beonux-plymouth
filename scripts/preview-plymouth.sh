@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Preview the Beonux Plymouth theme locally (requires root and plymouth-x11 or drm)
 set -euo pipefail
 

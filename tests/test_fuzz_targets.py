@@ -9,10 +9,9 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "fuzz")]
-import fuzz_i18n_and_manifest  # noqa: E402
-import fuzz_observability_and_config  # noqa: E402
+import fuzz_theme  # noqa: E402
 
-TARGETS = (fuzz_i18n_and_manifest, fuzz_observability_and_config)
+TARGETS = (fuzz_theme,)
 # Starts a target as a program, on a computer that has no fuzzer.
 ALONE = """
 import runpy, sys
@@ -22,7 +21,7 @@ runpy.run_path(sys.argv[1], run_name="__main__")
 
 
 class TestFuzzTargets(unittest.TestCase):
-    """Both targets, with the seeds in Git."""
+    """The target, with the seeds in Git."""
 
     def test_no_seed_breaks_a_target(self) -> None:
         """No seed breaks a target."""
@@ -35,15 +34,11 @@ class TestFuzzTargets(unittest.TestCase):
                     self.assertIsNone(target.check(seed.read_bytes()))
 
     def test_faults_are_caught(self) -> None:
-        """A parser that lets a bad value through is reported."""
-        catalog = fuzz_i18n_and_manifest.i18n_catalog
-        with mock.patch.object(catalog, "validate_sha256_manifest", return_value=[("a" * 64, "../b")]):
-            with self.assertRaises(AssertionError):
-                fuzz_i18n_and_manifest.check(b"")
-        parser = fuzz_observability_and_config.observability
-        with mock.patch.object(parser, "parse_telemetry_json", return_value={"schema": "other"}):
-            with self.assertRaisesRegex(ValueError, "invariant violated"):
-                fuzz_observability_and_config.check(b"")
+        """A check that lets a bad script or picture through is reported."""
+        for name, seed in (("check_script", b"Plymouth.SetNothing(1);"), ("png_size", b"no picture")):
+            with mock.patch.object(fuzz_theme.plymouth, name, return_value=(1, 1)):
+                with self.assertRaises(AssertionError):
+                    fuzz_theme.check(seed)
 
     def test_a_target_starts_with_and_without_the_fuzzer(self) -> None:
         """With the fuzzer, a target hands over its check and starts; without it, it ends well."""

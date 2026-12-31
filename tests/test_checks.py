@@ -100,9 +100,9 @@ class TestChecks(unittest.TestCase):
             if words in (ROOT / "scripts/check-readme.py").read_text(encoding="utf-8"):
                 self.complains("check-readme.py", name, old, new, words)
 
-    def test_the_two_reports_run_by_themselves(self) -> None:
-        """The two reports end well when they are started by themselves."""
-        names = ("observability.py", "sbom.py")
+    def test_the_list_of_files_runs_by_itself(self) -> None:
+        """The list of files ends well when it is started by itself."""
+        names = ("sbom.py",)
         for path in filter(Path.is_file, (ROOT / "scripts" / name for name in names)):
             done = subprocess.run(
                 [sys.executable, str(path)],

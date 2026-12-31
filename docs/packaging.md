@@ -6,7 +6,7 @@ This page is for the maintainers of a distribution. The themes have no release y
 
 ## Licence
 
-Scripts and pictures are under the MIT licence. The mark in the pictures is the logo of Beonux: please ship the theme under its own name, not as the start picture of another system.
+Scripts and drawings are under MIT OR Apache-2.0. The mark in `logo.png` and `logo@2x.png` is the logo of Beonux, all rights reserved: please ship the theme under its own name, not as the start picture of another system.
 
 ## What It Needs
 

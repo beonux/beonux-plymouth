@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: MIT
+// Beonux at the start, dark: the mark, a bar, and the question for the passphrase.
+
+ground.r = 0.051;
+ground.g = 0.051;
+ground.b = 0.094;
+ink.r = 0.945;
+ink.g = 0.941;
+ink.b = 0.973;
+
+// The rest is the same in both themes. Sizes follow the golden row:
+// 5, 8, 13, 21, 34, 89, 233, and twice that on a screen with many pixels.
+// Press Esc for the messages of the system.
+
+Window.SetBackgroundTopColor(ground.r, ground.g, ground.b);
+Window.SetBackgroundBottomColor(ground.r, ground.g, ground.b);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+if (screen_w >= 2200 || screen_h >= 1350) {
+    unit = 2;
+    logo_img = Image("logo@2x.png");
+    entry_img = Image("entry@2x.png");
+    lock_img = Image("lock@2x.png");
+    caps_img = Image("caps@2x.png");
+    bullet_img = Image("bullet@2x.png");
+    text_font = "Beonux Sans 26px";
+} else {
+    unit = 1;
+    logo_img = Image("logo.png");
+    entry_img = Image("entry.png");
+    lock_img = Image("lock.png");
+    caps_img = Image("caps.png");
+    bullet_img = Image("bullet.png");
+    text_font = "Beonux Sans 13px";
+}
+
+// ---------------------------------------------------------------------------
+// Places. The mark, the gap and the field together stand in the middle.
+// ---------------------------------------------------------------------------
+logo_w = logo_img.GetWidth();
+logo_h = logo_img.GetHeight();
+field_w = 233 * unit;
+field_h = 34 * unit;
+bar_h = 5 * unit;
+field_x = Math.Int((screen_w - field_w) / 2);
+logo_y = Math.Int((screen_h - logo_h) / 2) - 34 * unit;
+field_y = logo_y + logo_h + 34 * unit;
+bar_y = field_y + Math.Int((field_h - bar_h) / 2);
+line_y = field_y + field_h + 13 * unit;
+bullet_x = field_x + (8 + 21 + 8) * unit;
+bullet_step = 13 * unit;
+bullet_room = 12;
+
+logo_sprite = Sprite(logo_img);
+logo_sprite.SetPosition(Math.Int((screen_w - logo_w) / 2), logo_y, 10);
+logo_sprite.SetOpacity(0);
+
+track_img = Image("track.png").Scale(field_w, bar_h);
+track_sprite = Sprite(track_img);
+track_sprite.SetPosition(field_x, bar_y, 20);
+track_sprite.SetOpacity(0);
+
+fill_raw = Image("fill.png");
+fill_sprite = Sprite();
+fill_sprite.SetPosition(field_x, bar_y, 21);
+fill_sprite.SetOpacity(0);
+
+// ---------------------------------------------------------------------------
+// Lines of text under the field: 0 the question, 1 a hint, 2 the system's own
+// ---------------------------------------------------------------------------
+for (i = 0; i < 3; i++) {
+    lines[i] = Sprite();
+    shown_text[i] = "";
+}
+
+fun say(row, text) {
+    if (text == shown_text[row]) return;
+    shown_text[row] = text;
+    if (text == "") {
+        lines[row].SetOpacity(0);
+        return;
+    }
+    img = Image.Text(text, ink.r, ink.g, ink.b, 1, text_font);
+    lines[row].SetImage(img);
+    lines[row].SetPosition(Math.Int((screen_w - img.GetWidth()) / 2), line_y + row * 21 * unit, 31);
+    lines[row].SetOpacity(1);
+}
+
+// ---------------------------------------------------------------------------
+// The field
+// ---------------------------------------------------------------------------
+entry_sprite = Sprite(entry_img);
+entry_sprite.SetPosition(field_x, field_y, 30);
+lock_sprite = Sprite(lock_img);
+lock_sprite.SetPosition(field_x + 8 * unit, field_y + Math.Int((field_h - lock_img.GetHeight()) / 2), 31);
+caps_sprite = Sprite(caps_img);
+caps_sprite.SetPosition(field_x + field_w - 8 * unit - caps_img.GetWidth(),
+                        field_y + Math.Int((field_h - caps_img.GetHeight()) / 2), 31);
+answer_sprite = Sprite();
+for (i = 0; i < bullet_room; i++) {
+    dots[i] = Sprite(bullet_img);
+    dots[i].SetPosition(bullet_x + i * bullet_step,
+                        field_y + Math.Int((field_h - bullet_img.GetHeight()) / 2), 32);
+    dots[i].SetOpacity(0);
+}
+
+state.opacity = 0;
+state.target = 0.04;
+state.shown = 0.04;
+state.asking = 0;
+state.typed = 0;
+state.wrong = 0;
+state.mode = Plymouth.GetMode();
+
+fun show_field(on) {
+    state.asking = on;
+    entry_sprite.SetOpacity(on);
+    lock_sprite.SetOpacity(on);
+    answer_sprite.SetOpacity(on);
+    if (on == 0) caps_sprite.SetOpacity(0);
+}
+
+// A long answer fills the field. From then on the last dot changes with every
+// key, so that a person still sees that each one counts.
+fun show_dots(count) {
+    for (i = 0; i < bullet_room; i++) {
+        if (i < count) dots[i].SetOpacity(1);
+        else dots[i].SetOpacity(0);
+    }
+    if (count > bullet_room && (count - bullet_room) % 2 == 1) {
+        dots[bullet_room - 1].SetOpacity(0.4);
+    }
+}
+
+show_field(0);
+
+// ---------------------------------------------------------------------------
+// Movement, fifty times a second
+// ---------------------------------------------------------------------------
+fun show_caps() {
+    if (Plymouth.GetCapslockState()) {
+        caps_sprite.SetOpacity(1);
+        say(1, "Caps Lock is on.");
+        return;
+    }
+    caps_sprite.SetOpacity(0);
+    if (state.wrong >= 2) say(1, "You can also type your recovery key.");
+    else say(1, "");
+}
+
+fun show_bar() {
+    state.shown = state.shown + (state.target - state.shown) * 0.18;
+    width = Math.Int(field_w * state.shown);
+    if (width < bar_h) width = bar_h;
+    if (width > field_w) width = field_w;
+    if (width != state.width) {
+        state.width = width;
+        fill_sprite.SetImage(fill_raw.Scale(width, bar_h));
+    }
+}
+
+fun refresh_cb() {
+    state.opacity = state.opacity + 0.08;
+    if (state.opacity > 1) state.opacity = 1;
+    logo_sprite.SetOpacity(state.opacity);
+    if (state.asking) {
+        track_sprite.SetOpacity(0);
+        fill_sprite.SetOpacity(0);
+        if (state.secret) show_caps();
+        return;
+    }
+    show_bar();
+    track_sprite.SetOpacity(state.opacity);
+    fill_sprite.SetOpacity(state.opacity);
+}
+Plymouth.SetRefreshFunction(refresh_cb);
+
+fun boot_progress_cb(duration, progress) {
+    if (progress > 1) progress = 1;
+    if (progress > state.target) state.target = progress;
+}
+Plymouth.SetBootProgressFunction(boot_progress_cb);
+
+// ---------------------------------------------------------------------------
+// Questions. The system's own words name a partition; ours say what to do.
+// It asks again only after an answer that did not open the disk.
+// ---------------------------------------------------------------------------
+fun display_password_cb(prompt, bullets) {
+    if (state.asking == 0) {
+        if (state.typed > 0) state.wrong = state.wrong + 1;
+        state.secret = 1;
+        show_field(1);
+        if (state.wrong > 0) say(0, "That did not open the disk. Please try again.");
+        else say(0, "Type your passphrase.");
+    }
+    state.typed = bullets;
+    show_dots(bullets);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_cb);
+
+fun display_question_cb(prompt, entry) {
+    state.secret = 0;
+    show_field(1);
+    say(0, prompt);
+    img = Image.Text(entry, ink.r, ink.g, ink.b, 1, text_font);
+    answer_sprite.SetImage(img);
+    answer_sprite.SetPosition(bullet_x, field_y + Math.Int((field_h - img.GetHeight()) / 2), 32);
+}
+Plymouth.SetDisplayQuestionFunction(display_question_cb);
+
+fun display_normal_cb() {
+    show_field(0);
+    show_dots(0);
+    say(0, "");
+    say(1, "");
+}
+Plymouth.SetDisplayNormalFunction(display_normal_cb);
+
+fun message_cb(text) {
+    say(2, text);
+}
+Plymouth.SetDisplayMessageFunction(message_cb);
+
+fun hide_message_cb(text) {
+    if (text == shown_text[2]) say(2, "");
+}
+Plymouth.SetHideMessageFunction(hide_message_cb);
+
+if (state.mode == "shutdown" || state.mode == "reboot") {
+    state.target = 0.85;
+    state.shown = 0.85;
+} else if (state.mode == "updates" || state.mode == "system-upgrade") {
+    say(0, "Installing an update. Please leave the computer on.");
+} else if (state.mode == "firmware-upgrade") {
+    say(0, "Updating the firmware. Please leave the computer on.");
+}
+
+// The mark stays until the sign-in screen takes its place.
+fun quit_cb() {
+    display_normal_cb();
+}
+Plymouth.SetQuitFunction(quit_cb);

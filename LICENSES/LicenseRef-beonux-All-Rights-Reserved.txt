@@ -1,0 +1,4 @@
+Copyright (c) 2026 Sebastien Rousseau. All rights reserved.
+
+The Beonux name, logo and wordmark are trademarks of Sebastien Rousseau. The
+terms are in the LICENSE and TRADEMARK.md of beonux/beonux-icons.

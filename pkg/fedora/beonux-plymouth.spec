@@ -5,7 +5,7 @@ Name:           beonux-plymouth
 Version:        0.0.1
 Release:        1%{?dist}
 Summary:        The start picture of Beonux for Plymouth, light and dark
-License:        MIT OR Apache-2.0
+License:        (MIT OR Apache-2.0) AND LicenseRef-beonux-All-Rights-Reserved
 URL:            https://github.com/beonux/%{name}
 Source0:        %{url}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch

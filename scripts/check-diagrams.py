@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Check that every diagram follows DIAGRAM-STANDARD.md of the pinned standards."""
 
 import re

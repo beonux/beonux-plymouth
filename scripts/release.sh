@@ -7,7 +7,7 @@
 #
 #   scripts/release.sh source    the source, and the list of its files
 #   scripts/release.sh sums      the checksums, and the Arch recipe with the right one
-#   scripts/release.sh notes     prints what the changelog says about this version
+#   scripts/release.sh notes     prints the notes of the release, after sums
 #   scripts/release.sh twice     makes the source two times, and fails when they differ
 #
 # The same commit gives the same archive: names, owners and times in it are fixed.
@@ -31,7 +31,19 @@ sums)
     cat dist/SHA256SUMS
     ;;
 notes)
-    awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md
+    # The four parts that the standard asks for. Only the changelog is written by hand.
+    [ -f dist/SHA256SUMS ] || { echo "release.sh: no checksums yet, run sums first" >&2 && exit 1; }
+    url=https://github.com/beonux/$name
+    before=$(git tag --list 'v*' --sort=-v:refname | grep -vxF "v$version" | head -n 1 || true)
+    range=commits/v$version
+    [ -z "$before" ] || range=compare/$before...v$version
+    said=$(awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on && /^- /' CHANGELOG.md)
+    [ -n "$said" ] || { echo "release.sh: CHANGELOG.md says nothing about $version" >&2 && exit 1; }
+    printf '## Highlights ⭐️\n\n%s\n\n' "$(sed -n '1,4s/^- /* /p' <<< "$said")"
+    printf "## What's Changed\n\n%s\n\n" "$(git log --no-merges --reverse --format="* %s by @%an in $url/commit/%H" ${before:+"$before"..}HEAD |
+        sed 's/ by @[^@]*\[bot\] in / by @dependabot in /; s/ by @[^@]* [^@]* in https/ by @sebastienrousseau in https/')"
+    printf '## Checksums\n\nSHA-256 of every asset attached to this release:\n\n```text\n%s\n```\n\n' "$(cat dist/SHA256SUMS)"
+    printf '**Full Changelog**: %s\n' "$url/$range"
     ;;
 twice)
     "$0" source
