@@ -24,6 +24,7 @@ case ${1:-} in
 source)
     git archive --format=tar --prefix="$name-$version/" HEAD | gzip -n -9 > "$archive"
     python3 -I scripts/sbom.py --output "dist/$name-$version.spdx.json"
+    python3 -I scripts/cyclonedx.py "$name" "$version" < "dist/$name-$version.spdx.json" > "dist/$name-$version.cdx.json"
     ;;
 sums)
     sum=$(sha256sum "$archive" | cut -d' ' -f1)
@@ -60,9 +61,9 @@ notes)
     ;;
 twice)
     "$0" source
-    first=$(sha256sum "$archive" "dist/$name-$version.spdx.json")
+    first=$(sha256sum "$archive" "dist/$name-$version.spdx.json" "dist/$name-$version.cdx.json")
     "$0" source
-    [ "$first" = "$(sha256sum "$archive" "dist/$name-$version.spdx.json")" ]
+    [ "$first" = "$(sha256sum "$archive" "dist/$name-$version.spdx.json" "dist/$name-$version.cdx.json")" ]
     echo "[release] The same commit gives the same files."
     ;;
 *)

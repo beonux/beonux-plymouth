@@ -2,8 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.0.1] - 2026-12-20
+## [0.0.1] - Unreleased
 
+- A release has its list of files as CycloneDX too, beside SPDX.
 - Steps for people who [come from another theme](docs/USER-MANUAL.md#coming-from-another-theme).
 - CI checks the licence of each file and the number of packages, and builds and uses the container for editors. [How to check who signed](docs/VERIFYING.md).
 - The logo in the pictures is all rights reserved, and the files say so now. Scripts and drawings stay under MIT OR Apache-2.0.

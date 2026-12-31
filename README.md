@@ -65,7 +65,7 @@ Install both the Dusk (`beonux`) and Porcelain (`beonux-porcelain`) themes into 
 The [user manual](docs/USER-MANUAL.md) shows how to choose a theme, how to go back, and what to do when something looks wrong.
 
 ```sh
-git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-plymouth.git
+git clone https://github.com/beonux/beonux-plymouth.git
 cd beonux-plymouth
 sudo make install
 sudo plymouth-set-default-theme -R beonux

@@ -43,7 +43,7 @@ docker run --rm -e DISPOSABLE=1 -v "$PWD:/repo:ro" debian:trixie-slim /repo/pkg/
 
 ## Check a Release
 
-`SHA256SUMS` lies beside each release, with a list of every source file (`.spdx.json`) and a `PKGBUILD` that holds the checksum. GitHub attests which commit and which workflow made them:
+`SHA256SUMS` lies beside each release, with a list of every source file, as SPDX (`.spdx.json`) and as CycloneDX (`.cdx.json`), and a `PKGBUILD` that holds the checksum. GitHub attests which commit and which workflow made them:
 
 ```sh
 gh attestation verify beonux-plymouth-VERSION.tar.gz --repo beonux/beonux-plymouth

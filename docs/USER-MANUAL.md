@@ -7,7 +7,7 @@ Beonux Plymouth is the picture your computer shows while it starts. On Beonux it
 ## Install
 
 ```sh
-git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-plymouth.git
+git clone https://github.com/beonux/beonux-plymouth.git
 cd beonux-plymouth
 sudo make install
 ```

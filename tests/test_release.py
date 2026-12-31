@@ -57,7 +57,7 @@ class TestRelease(unittest.TestCase):
         recipe = (self.copy / "dist/PKGBUILD").read_text(encoding="utf-8")
         checksum = re.search(rf"([0-9a-f]{{64}})  {archive.name}", sums)[1]
         self.assertIn(f"sha256sums=('{checksum}')", recipe)
-        self.assertEqual(len(sums.splitlines()), 3)
+        self.assertEqual(len(sums.splitlines()), 4)
         with tarfile.open(archive) as held:
             names = held.getnames()
         self.assertTrue(any(name.endswith("/Makefile") for name in names))
