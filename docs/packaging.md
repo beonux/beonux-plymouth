@@ -1,0 +1,37 @@
+<!-- SPDX-License-Identifier: MIT -->
+
+# For Those Who Package the Start Picture
+
+This page is for the maintainers of a distribution. The themes have no release yet. The [PKGBUILD](../PKGBUILD) in this repository is a recipe you may copy.
+
+## Licence
+
+Scripts and pictures are under the MIT licence. The mark in the pictures is the logo of Beonux: please ship the theme under its own name, not as the start picture of another system.
+
+## What It Needs
+
+Plymouth, with its `script` plugin. Nothing is built: the pictures are in the repository, drawn by `scripts/render-assets.py`.
+
+```sh
+make install DESTDIR="$PWD/package"
+```
+
+There is no `PREFIX`, because each theme names its folder below `/usr/share/plymouth/themes` itself. There is no `make uninstall` either: your package manager knows the files.
+
+## What It Installs
+
+| Folder | What Is in It |
+| :--- | :--- |
+| `/usr/share/plymouth/themes/beonux` | the dark theme, Dusk |
+| `/usr/share/plymouth/themes/beonux-porcelain` | the light theme, Porcelain |
+| `/usr/share/licenses/beonux-plymouth` | the licence |
+
+Installing changes nothing at the next start. A person chooses the theme with `plymouth-set-default-theme -R beonux`, which also builds the start files again. If your package takes away a theme that is in use, set your own theme first.
+
+## Check It
+
+`make test` checks both themes and installs them into an empty folder.
+
+## Problems
+
+Please report a fault of the package itself to your distribution, and one of a theme to [the issues](https://github.com/beonux/beonux-plymouth/issues). [SECURITY.md](../SECURITY.md) says how to report a vulnerability.

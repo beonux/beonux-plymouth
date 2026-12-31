@@ -233,6 +233,7 @@ Plymouth runs in early userspace inside the initramfs. Every asset is pre-render
 
 - [Dusk theme script](themes/beonux/beonux.script)
 - [Porcelain theme script](themes/beonux-porcelain/beonux-porcelain.script)
+- [Packaging](docs/packaging.md): for the maintainers of a distribution
 - [Asset generator](scripts/render-assets.py)
 - [Beonux Wiki](https://wiki.beonux.com)
 

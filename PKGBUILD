@@ -2,7 +2,7 @@
 pkgname=beonux-plymouth
 pkgver=0.0.1
 pkgrel=1
-pkgdesc='Apple-inspired minimal Plymouth boot animation for Beonux OS using the centered plain b mark'
+pkgdesc='The start picture of Beonux for Plymouth, light and dark'
 arch=('any')
 url='https://github.com/beonux/beonux-plymouth'
 license=('MIT')

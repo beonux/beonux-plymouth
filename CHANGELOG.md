@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - 2026-12-20
 
+- A [page](docs/packaging.md) for those who package the themes.
 - A check for functions that are hard to read (`make complexity`), of every Rust and Python file. None is over a limit.
 - Remove the copied Lean proofs. They described no code of this repository; the rules for updates are proven in beonux-decisions.
 - Initial `v0.0.1` release.
