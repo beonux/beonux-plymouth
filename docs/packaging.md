@@ -16,7 +16,7 @@ Plymouth, with its `script` plugin. Nothing is built: the pictures are in the re
 make install DESTDIR="$PWD/package"
 ```
 
-There is no `PREFIX`, because each theme names its folder below `/usr/share/plymouth/themes` itself. There is no `make uninstall` either: your package manager knows the files.
+There is no `PREFIX`, because each theme names its folder below `/usr/share/plymouth/themes` itself. `make uninstall` is for people without a package; your package manager knows the files.
 
 ## What It Installs
 

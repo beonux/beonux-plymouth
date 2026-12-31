@@ -7,4 +7,4 @@
 
 ## Typography
 
-The splash uses the supplied symbol. Use Beonux Sans for promotional material. Boot diagnostics use the console font. [Beonux typography standard](https://github.com/beonux/beonux-fonts/blob/feat/v0.0.1/docs/TYPOGRAPHY.md).
+The splash uses the supplied symbol. Use Beonux Sans for promotional material. Boot diagnostics use the console font. [Beonux typography standard](https://github.com/beonux/beonux-fonts/blob/main/docs/TYPOGRAPHY.md).

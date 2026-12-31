@@ -62,7 +62,7 @@
 
 Install both the Dusk (`beonux`) and Porcelain (`beonux-porcelain`) themes into `/usr/share/plymouth/themes` with `make install`. [`pkg/`](pkg/) has recipes for Arch, Debian and Fedora.
 
-The [user manual](docs/USER-MANUAL.md) shows how to choose a theme, how to go back, and what to do when something looks wrong.
+The [user manual](docs/USER-MANUAL.md) shows how to choose a theme, how to go back, and what to do when something looks wrong. It is also [in the Beonux handbook](https://docs.beonux.com/manuals/plymouth/) from release 0.0.1 on.
 
 ```sh
 git clone https://github.com/beonux/beonux-plymouth.git

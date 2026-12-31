@@ -8,6 +8,7 @@ You need Git, Make and Python 3.12 or later. Everything else is named beside the
 | :--- | :--- | :--- |
 | Check & Test | `make test coverage bench` | Both themes, the links and versions of the pages, every line of every Python program, and the time of the checks |
 | Staged install | `make verify-install` | `make install` writes a whole theme into an empty folder |
+| Uninstall | `python3 -m unittest tests.test_uninstall` | `make uninstall` takes away every file of ours, and none of somebody else |
 | Package for Debian, Fedora, Arch | `scripts/release.sh source`, `scripts/release.sh sums`, then the command in [pkg/try.sh](pkg/try.sh) | The package builds, brings the right files, is known to Plymouth, and leaves nothing when it is removed. Needs Docker |
 | make complexity | `make complexity` | No function is hard to read. Needs `cargo install --locked rust-code-analysis-cli --version =0.0.25` |
 | Python lint | `ruff check .` | Faults that ruff finds, by [ruff.toml](ruff.toml) |

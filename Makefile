@@ -1,4 +1,4 @@
-.PHONY: licences complexity assets check test install verify-install
+.PHONY: licences complexity assets check test install uninstall verify-install
 
 export PYTHONDONTWRITEBYTECODE := 1
 export PYTHONPYCACHEPREFIX := /tmp/beonux-plymouth-pycache
@@ -36,6 +36,16 @@ install:
 	@cp -a themes/beonux-porcelain/. "$(DESTDIR)/usr/share/plymouth/themes/beonux-porcelain/"
 	@install -dm0755 "$(DESTDIR)/usr/share/licenses/beonux-plymouth"
 	@install -m0644 LICENSE "$(DESTDIR)/usr/share/licenses/beonux-plymouth/LICENSE"
+
+# Takes away each file of `make install` by its name. A folder goes only when it is empty, so what somebody else put there stays.
+uninstall:
+	@cd themes && find beonux beonux-porcelain -type f | while read -r file; do \
+		rm -f -- "$(DESTDIR)/usr/share/plymouth/themes/$$file"; \
+	done
+	@rm -f -- "$(DESTDIR)/usr/share/licenses/beonux-plymouth/LICENSE"
+	@for folder in plymouth/themes/beonux plymouth/themes/beonux-porcelain licenses/beonux-plymouth; do \
+		[ ! -d "$(DESTDIR)/usr/share/$$folder" ] || rmdir --ignore-fail-on-non-empty -- "$(DESTDIR)/usr/share/$$folder"; \
+	done
 
 verify-install:
 	@stage="$$(mktemp -d)" && trap 'rm -rf "$$stage"' EXIT && \

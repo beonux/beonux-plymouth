@@ -62,7 +62,13 @@ Choose the theme you had before, by its name:
 sudo plymouth-set-default-theme -R bgrt
 ```
 
-After that you may delete the two folders `beonux` and `beonux-porcelain` in `/usr/share/plymouth/themes`, and `/usr/share/licenses/beonux-plymouth`. Never delete the theme that is in use.
+Now you can take Beonux Plymouth away, in the folder that you cloned:
+
+```sh
+sudo make uninstall
+```
+
+It takes away only the files that `make install` brought. A file of your own in those folders stays. Never do this while one of the two themes is in use.
 
 ## When Something Is Wrong
 
