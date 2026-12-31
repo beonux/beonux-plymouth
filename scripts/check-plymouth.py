@@ -58,6 +58,16 @@ def check_script(script_file: Path, src: str) -> None:
         fail(f"Plymouth has no {call}: {script_file.relative_to(ROOT)}")
 
 
+def check_image(tdir: Path, img_name: str) -> None:
+    """Stop when a picture that the theme names is not there, or is empty."""
+    img_path = tdir / img_name
+    if not img_path.is_file():
+        fail(f"Missing referenced image {img_name} in {tdir.relative_to(ROOT)}")
+    w, h = png_size(img_path)
+    if w <= 0 or h <= 0:
+        fail(f"Zero-sized PNG: {img_path.relative_to(ROOT)}")
+
+
 def check_theme(theme_name: str) -> int:
     """Function `check_theme`."""
     tdir = ROOT / "themes" / theme_name
@@ -82,12 +92,7 @@ def check_theme(theme_name: str) -> int:
     if not images:
         fail(f"No Image() references in {script_file.relative_to(ROOT)}")
     for img_name in images:
-        img_path = tdir / img_name
-        if not img_path.is_file():
-            fail(f"Missing referenced image {img_name} in {tdir.relative_to(ROOT)}")
-        w, h = png_size(img_path)
-        if w <= 0 or h <= 0:
-            fail(f"Zero-sized PNG: {img_path.relative_to(ROOT)}")
+        check_image(tdir, img_name)
 
     # Verify HiDPI logo is strictly larger than standard logo
     w1, h1 = png_size(tdir / "logo.png")
