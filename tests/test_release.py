@@ -62,6 +62,15 @@ class TestRelease(unittest.TestCase):
             names = held.getnames()
         self.assertTrue(any(name.endswith("/Makefile") for name in names))
 
+    def test_the_title_names_the_band_of_the_series(self) -> None:
+        """A new series is refused until it has a band of its own."""
+        self.assertEqual(self.run_in_copy("scripts/release.sh", "title"), "beonux-plymouth 0.0.1 (Prodigy)\n")
+        script = self.copy / "scripts/release.sh"
+        script.write_text(script.read_text().replace("version=$(python3 -I scripts/check_versions.py --print)", "version=0.1.0"))
+        done = subprocess.run(["scripts/release.sh", "title"], cwd=self.copy, capture_output=True, text=True, check=False)
+        self.assertEqual((done.returncode, done.stdout), (1, ""))
+        self.assertIn("0.1.0 has no band yet", done.stderr)
+
     def test_the_notes_are_those_of_the_version(self) -> None:
         """The four parts of the standard, with the changelog, the commits and the checksums in them."""
         early = subprocess.run(["scripts/release.sh", "notes"], cwd=self.copy, capture_output=True, check=False)

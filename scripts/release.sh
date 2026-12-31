@@ -8,6 +8,7 @@
 #   scripts/release.sh source    the source, and the list of its files
 #   scripts/release.sh sums      the checksums, and the Arch recipe with the right one
 #   scripts/release.sh notes     prints the notes of the release, after sums
+#   scripts/release.sh title     prints the title: name, version and the band of the series
 #   scripts/release.sh twice     makes the source two times, and fails when they differ
 #
 # The same commit gives the same archive: names, owners and times in it are fixed.
@@ -29,6 +30,14 @@ sums)
     sed "s|^sha256sums=.*|sha256sums=('$sum')|" pkg/arch/PKGBUILD > dist/PKGBUILD
     (cd dist && rm -f SHA256SUMS && sha256sum -- * > SHA256SUMS && sha256sum --quiet -c SHA256SUMS)
     cat dist/SHA256SUMS
+    ;;
+title)
+    # A minor or major version takes the next band; beonux-core's AGENTS.md has the rule.
+    case $version in
+    0.0.*) band=Prodigy ;;
+    *) echo "release.sh: the series of $version has no band yet" >&2 && exit 1 ;;
+    esac
+    echo "$name $version ($band)"
     ;;
 notes)
     # The four parts that the standard asks for. Only the changelog is written by hand.
