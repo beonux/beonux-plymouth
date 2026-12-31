@@ -30,6 +30,23 @@ sudo plymouth-set-default-theme -R beonux
 
 This writes the start files again, and takes up to a minute. You see the picture at the next start.
 
+## Coming from Another Theme
+
+You keep your old theme. Choosing a new one writes one line, `Theme=`, into `/etc/plymouth/plymouthd.conf`; your other settings there, such as `DeviceScale`, stay.
+
+1. Write down the name of the theme you have: `plymouth-set-default-theme`.
+2. Install Beonux Plymouth and choose `beonux` or `beonux-porcelain`, as above.
+3. Restart once and look at the picture. With an encrypted disk, type the passphrase once more before you delete anything.
+
+| You Come from | What Is Different |
+| :--- | :--- |
+| `bgrt`, the default of many systems | The logo of the maker of your computer is gone; the Beonux mark is there. A bar takes the place of the turning circle. |
+| `spinner` or another theme with a circle | A bar shows how far the start is. |
+| `text` or `details` | The messages are hidden. **Esc** shows them. |
+| A theme you changed yourself | Your files stay in their own folder. Beonux Plymouth never writes there. |
+
+To follow the default of your system again, whatever it is: `sudo plymouth-set-default-theme --reset -R`.
+
 ## While the Computer Starts
 
 - The bar fills as the start goes on.
