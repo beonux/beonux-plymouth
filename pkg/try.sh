@@ -27,7 +27,7 @@ wanted() {
 debian() {
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
-    apt-get install -y -qq --no-install-recommends dpkg-dev make > /dev/null
+    apt-get install -y -qq --no-install-recommends build-essential > /dev/null
     wanted > "$work/files"
     cp -r /repo/pkg/debian "$work/$name-$version/debian"
     (cd "$work/$name-$version" && dpkg-buildpackage -b -us -uc -nc)
@@ -42,7 +42,7 @@ fedora() {
     mkdir -p "$work/rpm/SOURCES"
     cp "$archive" "$work/rpm/SOURCES/"
     rpmbuild -bb --define "_topdir $work/rpm" "/repo/pkg/fedora/$name.spec"
-    dnf install -y -q "$work"/rpm/RPMS/noarch/"$name-$version"-*.rpm > /dev/null
+    dnf install -y -q "$work/rpm/RPMS/noarch/$name-$version"-*.rpm > /dev/null
     listed() { rpm -ql "$name"; }
     remove() { rpm -e "$name"; }
 }
@@ -56,16 +56,17 @@ arch() {
     chown -R nobody "$work/arch"
     chmod 755 "$work"
     (cd "$work/arch" && runuser -u nobody -- env HOME="$work/arch" makepkg --nodeps --noconfirm)
-    pacman -U --noconfirm --noprogressbar "$work"/arch/"$name-$version"-*.pkg.tar.*
+    pacman -U --noconfirm --noprogressbar "$work/arch/$name-$version"-*.pkg.tar.*
     listed() { pacman -Qlq "$name"; }
     remove() { pacman -R --noconfirm "$name" > /dev/null; }
 }
 
 # Plymouth can read them: its script plugin is there, and it knows both themes.
 works() {
-    find /usr/lib* -path '*plymouth/script.so' | grep -q . || fail "Plymouth has no script plugin here"
+    [ -n "$(find /usr/lib* -path '*plymouth/script.so')" ] || fail "Plymouth has no script plugin here"
+    themes=$(plymouth-set-default-theme --list)
     for theme in beonux beonux-porcelain; do
-        plymouth-set-default-theme --list | grep -qx "$theme" || fail "Plymouth does not list $theme"
+        grep -qx "$theme" <<< "$themes" || fail "Plymouth does not list $theme, only: $themes"
     done
 }
 
