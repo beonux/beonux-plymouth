@@ -2,7 +2,7 @@
 
 # For Those Who Package the Start Picture
 
-This page is for the maintainers of a distribution. The themes have no release yet. The [PKGBUILD](../PKGBUILD) in this repository is a recipe you may copy.
+This page is for the maintainers of a distribution. The themes have no release yet. [`pkg/`](../pkg/) has recipes for Arch, Debian and Fedora that you may copy.
 
 ## Licence
 
@@ -31,6 +31,25 @@ Installing changes nothing at the next start. A person chooses the theme with `p
 ## Check It
 
 `make test` checks both themes and installs them into an empty folder.
+
+## Tested Recipes
+
+CI builds each recipe on Debian, Fedora and Arch, installs the package, compares every file with what `make install` writes, uses it, and removes it again. To do the same here, with Docker:
+
+```sh
+scripts/release.sh source && scripts/release.sh sums
+docker run --rm -e DISPOSABLE=1 -v "$PWD:/repo:ro" debian:trixie-slim /repo/pkg/try.sh debian
+```
+
+## Check a Release
+
+`SHA256SUMS` lies beside each release, with a list of every source file (`.spdx.json`) and a `PKGBUILD` that holds the checksum. GitHub attests which commit and which workflow made them:
+
+```sh
+gh attestation verify beonux-plymouth-VERSION.tar.gz --repo beonux/beonux-plymouth
+```
+
+The same commit gives the same archive, byte for byte: `scripts/release.sh twice` makes it two times and compares.
 
 ## Problems
 

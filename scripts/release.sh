@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Write the files of a release into dist/. It sends nothing anywhere: release.yml does that,
+# and only for a signed tag.
+#
+#   scripts/release.sh source    the source, and the list of its files
+#   scripts/release.sh sums      the checksums, and the Arch recipe with the right one
+#   scripts/release.sh notes     prints what the changelog says about this version
+#   scripts/release.sh twice     makes the source two times, and fails when they differ
+#
+# The same commit gives the same archive: names, owners and times in it are fixed.
+set -euo pipefail
+
+name=beonux-plymouth
+cd "$(dirname "$0")/.."
+version=$(python3 -I scripts/check_versions.py --print)
+archive=dist/$name-$version.tar.gz
+mkdir -p dist
+
+case ${1:-} in
+source)
+    git archive --format=tar --prefix="$name-$version/" HEAD | gzip -n -9 > "$archive"
+    python3 -I scripts/sbom.py --output "dist/$name-$version.spdx.json"
+    ;;
+sums)
+    sum=$(sha256sum "$archive" | cut -d' ' -f1)
+    sed "s|^sha256sums=.*|sha256sums=('$sum')|" pkg/arch/PKGBUILD > dist/PKGBUILD
+    (cd dist && rm -f SHA256SUMS && sha256sum -- * > SHA256SUMS && sha256sum --quiet -c SHA256SUMS)
+    cat dist/SHA256SUMS
+    ;;
+notes)
+    awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md
+    ;;
+twice)
+    "$0" source
+    first=$(sha256sum "$archive" "dist/$name-$version.spdx.json")
+    "$0" source
+    [ "$first" = "$(sha256sum "$archive" "dist/$name-$version.spdx.json")" ]
+    echo "[release] The same commit gives the same files."
+    ;;
+*)
+    echo "release.sh: source, sums, notes or twice" >&2
+    exit 2
+    ;;
+esac

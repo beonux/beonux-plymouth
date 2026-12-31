@@ -1,0 +1,15 @@
+Source: beonux-plymouth
+Section: graphics
+Priority: optional
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Standards-Version: 4.7.2
+Homepage: https://github.com/beonux/beonux-plymouth
+Rules-Requires-Root: no
+
+Package: beonux-plymouth
+Architecture: all
+Depends: plymouth, plymouth-themes
+Description: the start picture of Beonux, light and dark
+ Two themes for Plymouth: Dusk and Porcelain. They show the start of the
+ computer and ask for the passphrase of an encrypted disk. Installing them
+ changes nothing until a person chooses one.

@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Only dpkg-dev and make. Unpack the source of a release into a new folder, copy pkg/debian to
+# debian there, then: dpkg-buildpackage -b -us -uc -nc
+
+NAME := beonux-plymouth
+TREE := $(CURDIR)/debian/tree
+
+clean build build-arch build-indep binary-arch:
+
+binary binary-indep:
+	$(MAKE) install DESTDIR=$(TREE)
+	install -Dm0644 debian/copyright $(TREE)/usr/share/doc/$(NAME)/copyright
+	gzip -n -9 -c debian/changelog > $(TREE)/usr/share/doc/$(NAME)/changelog.Debian.gz
+	install -d $(TREE)/DEBIAN
+	dpkg-gencontrol -P$(TREE) -Tdebian/substvars
+	dpkg-deb --root-owner-group --build $(TREE) ..
+
+.PHONY: clean build build-arch build-indep binary binary-arch binary-indep

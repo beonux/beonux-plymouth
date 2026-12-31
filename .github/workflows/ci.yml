@@ -49,3 +49,38 @@ jobs:
       - run: python3 -m venv "$RUNNER_TEMP/lint"
       - run: '"$RUNNER_TEMP/lint/bin/pip" install --quiet --require-hashes --no-deps --only-binary :all: -r .github/ruff.txt'
       - run: '"$RUNNER_TEMP/lint/bin/ruff" check .'
+
+  packages:
+    name: Package for ${{ matrix.system }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: debian
+            image: debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+          - system: fedora
+            image: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+          - system: arch
+            image: archlinux:base@sha256:2ae190ae22928877ca9c8c3b6f4843db3462597fea2c376958402e05715f731c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/release.sh source && scripts/release.sh sums
+      - name: Build it, install it, use it, remove it
+        env:
+          IMAGE: ${{ matrix.image }}
+          SYSTEM: ${{ matrix.system }}
+        run: docker run --rm -e DISPOSABLE=1 -v "$PWD:/repo:ro" "$IMAGE" /repo/pkg/try.sh "$SYSTEM"
+
+  install:
+    name: Staged install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make verify-install

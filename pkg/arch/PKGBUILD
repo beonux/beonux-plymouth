@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+pkgname=beonux-plymouth
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='The start picture of Beonux for Plymouth, light and dark'
+arch=('any')
+url='https://github.com/beonux/beonux-plymouth'
+license=('MIT OR Apache-2.0')
+depends=('plymouth')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+# scripts/release.sh writes the checksum of a release into its own copy of this file.
+sha256sums=('SKIP')
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    make install DESTDIR="$pkgdir"
+}
