@@ -39,7 +39,11 @@ notes)
     [ -z "$before" ] || range=compare/$before...v$version
     said=$(awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on && /^- /' CHANGELOG.md)
     [ -n "$said" ] || { echo "release.sh: CHANGELOG.md says nothing about $version" >&2 && exit 1; }
-    printf '## Highlights ⭐️\n\n%s\n\n' "$(sed -n '1,4s/^- /* /p' <<< "$said")"
+    highlights=$(grep '^- \*\*' <<< "$said" | sed 's/^- /* /' || true)
+    count=$(grep -c . <<< "$highlights" || true)
+    [ "$count" -ge 2 ] && [ "$count" -le 4 ] ||
+        { echo "release.sh: 2 to 4 changes in CHANGELOG.md need a bold headline, found $count" >&2 && exit 1; }
+    printf '## Highlights ⭐️\n\n%s\n\n' "$highlights"
     printf "## What's Changed\n\n%s\n\n" "$(git log --no-merges --reverse --format="* %s by @%an in $url/commit/%H" ${before:+"$before"..}HEAD |
         sed 's/ by @[^@]*\[bot\] in / by @dependabot in /; s/ by @[^@]* [^@]* in https/ by @sebastienrousseau in https/')"
     printf '## Checksums\n\nSHA-256 of every asset attached to this release:\n\n```text\n%s\n```\n\n' "$(cat dist/SHA256SUMS)"

@@ -7,8 +7,8 @@ All notable changes to this project will be documented in this file.
 - CI checks the licence of each file and the number of packages, and builds and uses the container for editors. [How to check who signed](docs/VERIFYING.md).
 - The logo in the pictures is all rights reserved, and the files say so now. Scripts and drawings stay under MIT OR Apache-2.0.
 - Removed: a translation catalogue and a report that nothing used, and an older second recipe for Arch.
-- Recipes for Arch, Debian and Fedora in `pkg/`. CI builds, installs, uses and removes each of them.
-- A release makes itself from a signed tag, as a draft: the source, a list of its files, checksums and who built them. Without a tag it is a trial.
+- **Packages for three systems**: recipes for Arch, Debian and Fedora are in `pkg/`. CI builds, installs, uses and removes each of them.
+- **Releases that can be checked**: a release makes itself from a signed tag, as a draft with the source, a list of its files, checksums and who built them. Without a tag it is a trial.
 - Pages for [decisions](docs/adr/README.md) and [dependencies](docs/DEPENDENCIES.md), and each check of CI with its command.
 - A [page](docs/packaging.md) for those who package the themes.
 - A check for functions that are hard to read (`make complexity`), of every Rust and Python file. None is over a limit.

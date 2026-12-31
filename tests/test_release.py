@@ -71,6 +71,10 @@ class TestRelease(unittest.TestCase):
         notes = self.run_in_copy("scripts/release.sh", "notes")
         self.assertEqual(re.findall(r"^## .*", notes, re.MULTILINE), ["## Highlights ⭐️", "## What's Changed", "## Checksums"])
         self.assertRegex(notes, r"## What's Changed\n\n\* test by @\S+ in https://\S+/commit/[0-9a-f]{40}\n")
+        highlights = notes.split("## What's Changed")[0].split("\n\n")[1].splitlines()
+        self.assertIn(len(highlights), range(2, 5))
+        for line in highlights:
+            self.assertRegex(line, r"^\* \*\*[^*]+\*\*: \S")
         self.assertIn(f"```text\n{sums}```", notes)
         self.assertTrue(notes.rstrip().endswith("/commits/v0.0.1"), notes[-90:])
         self.run_in_copy("git", "-c", "tag.gpgsign=false", "tag", "v0.0.0")

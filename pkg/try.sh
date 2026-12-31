@@ -84,4 +84,6 @@ extra=$(listed | while read -r file; do [ -d "$file" ] || echo ".$file"; done | 
 works
 remove
 while read -r file; do [ ! -e "/$file" ] || fail "$file is still there"; done < "$work/files"
-echo "[try] $name $version: built, installed, used and removed on $1, $(wc -l < "$work/files") files."
+left=$(find /usr /etc /opt /boot /var/lib -iname '*beonux*' 2> /dev/null || true)
+[ -z "$left" ] || fail "removing it left behind: $left"
+echo "[try] $name $version: built, installed, used and removed on $1 with nothing left, $(wc -l < "$work/files") files."
