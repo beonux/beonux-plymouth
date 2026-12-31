@@ -12,6 +12,8 @@ check:
 	@python3 scripts/check-readme.py
 	@python3 scripts/check-name.py
 	@python3 scripts/check_names.py
+	@python3 -I scripts/check_links.py
+	@python3 -I scripts/check_versions.py
 	@python3 scripts/check-plymouth.py
 	@bash -n scripts/preview-plymouth.sh
 	@bash -n PKGBUILD
