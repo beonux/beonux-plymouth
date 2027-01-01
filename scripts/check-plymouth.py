@@ -15,6 +15,8 @@ CALLS = {f"Set{name}Function" for name in (
     "Refresh", "BootProgress", "RootMounted", "KeyboardInput", "UpdateStatus", "DisplayNormal", "DisplayPassword",
     "DisplayQuestion", "DisplayPrompt", "ValidateInput", "DisplayHotplug", "DisplayMessage", "HideMessage", "Quit",
     "SystemUpdate")} | {"GetMode", "GetCapslockState", "SetRefreshRate"}
+# The one file from outside. It is there only when the start speaks French.
+LANGUAGE = "../../../../../run/beonux/french.png"
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 
 
@@ -88,7 +90,7 @@ def check_theme(theme_name: str) -> int:
 
     src = script_file.read_text(encoding="utf-8")
     check_script(script_file, src)
-    images = sorted(set(re.findall(r'Image\("([^"]+)"\)', src)))
+    images = sorted(set(re.findall(r'Image\("([^"]+)"\)', src)) - {LANGUAGE})
     if not images:
         fail(f"No Image() references in {script_file.relative_to(ROOT)}")
     for img_name in images:

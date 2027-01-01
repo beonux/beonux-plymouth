@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Beonux Porcelain
-Description=Apple-inspired minimal Porcelain light boot splash for Beonux OS using the centered plain b mark
+Description=The start screen of Beonux, light: a plain b and a thin line
 ModuleName=script
 
 [script]

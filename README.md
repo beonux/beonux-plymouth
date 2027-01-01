@@ -7,7 +7,7 @@
 <h1 align="center">beonux-plymouth</h1>
 
 <p align="center">
-  An Apple-inspired minimal boot animation for Beonux OS, centering the plain <strong>b</strong> mark above a refined hairline progress bar.
+  The first thing you see when Beonux starts: a plain <strong>b</strong>, and a thin line that shows how far it is.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/preview-beonux.png" alt="Beonux Dusk Plymouth boot splash showing the centered plain white b mark above a hairline progress bar on a deep Dusk canvas." width="100%" />
+  <img src="assets/preview-beonux.png" alt="The start screen of Beonux in the dark: a plain white b in the middle, and a thin line below it." width="100%" />
 </p>
 
 ---
@@ -136,8 +136,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Area | Capability | Status |
 | :--- | :--- | :--- |
 | Dusk & Porcelain | Deep `#0d0d18` Dusk default and `#f7f6f2` Porcelain light variant | Included |
-| HiDPI / Retina | Automatic `@2x` asset selection above 2200×1350 (MacBook Air 2019 & 4K) | Included |
-| LUKS2 Unlock | Minimal FileVault-style passphrase pill with lock icon and bullet dots | Included |
+| HiDPI / Retina | Automatic `@2x` pictures from 2200 pixels wide or 1350 high | Included |
+| LUKS2 unlock | A field for the passphrase, with a lock and a dot for each letter, in English or French | Included |
 | TUI Details | Press `Esc` at any point during boot to reveal kernel and systemd logs | Built-in Plymouth |
 
 ---
@@ -146,7 +146,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 
 | Theme | Aesthetic | HiDPI | LUKS2 Prompt |
 | :--- | :---: | :---: | :---: |
-| `beonux-plymouth` | Minimal centered `b` + hairline bar | Automatic `@2x` | Pill entry + lock glyph |
+| `beonux-plymouth` | A plain `b` and a thin line | Automatic `@2x` | Pill entry + lock glyph |
 | Upstream `bgrt` | Vendor BIOS logo + spinner | Depends on firmware | Default spinner prompt |
 
 See [the comparison](docs/COMPARISON.md) for details.
@@ -157,7 +157,7 @@ See [the comparison](docs/COMPARISON.md) for details.
 
 | Scenario | Result | Environment |
 | :--- | ---: | :--- |
-| Files of one theme | 18 KB dark, 20 KB light | Counted from the files, and checked by a test |
+| Files of one theme | 19 KB dark, 20 KB light | Counted from the files, and checked by a test |
 
 See [how to measure boot overhead](docs/BENCHMARKS.md).
 
@@ -165,17 +165,17 @@ See [how to measure boot overhead](docs/BENCHMARKS.md).
 
 ## Features
 
-### Quiet, centered Apple-style startup
+### A quiet start
 
-Kernel and systemd console noise stay hidden behind a uniform Dusk (`#0d0d18`) or Porcelain (`#f7f6f2`) canvas with the plain **b** mark centered vertically and horizontally. The logo fades in smoothly at 50 Hz while an eased hairline progress bar tracks real boot progress underneath. Press **Esc** at any time to switch to the text details view.
+Kernel and systemd console noise stay hidden behind a uniform Dusk (`#0d0d18`) or Porcelain (`#f7f6f2`) ground with the plain **b** in the middle. The mark fades in, and a thin line below it shows how far the start is. Press **Esc** at any time to switch to the text details view.
 
 ### Retina and 4K ready
 
-Displays at or above `2200×1350` automatically load `logo@2x.png` and scale the progress track and passphrase dialog cleanly—keeping the `b` razor-sharp on both Apple Retina laptops (such as the 2019 MacBook Air) and external 4K monitors.
+A screen from 2200 pixels wide or 1350 high gets `logo@2x.png`, and a line and a field twice as large. So the **b** stays sharp on a laptop with a fine screen and on a 4K display.
 
 ### Clean LUKS2 encryption unlock
 
-When booting an encrypted disk, the progress bar steps aside for a minimal rounded passphrase input box paired with a padlock glyph and bullet indicators, returning to the progress bar as soon as unlock completes.
+With an encrypted disk, a field for the passphrase takes the place of the line until the disk is open. After a wrong answer it says so, and that the recovery key works too.
 
 ---
 

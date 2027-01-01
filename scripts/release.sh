@@ -47,12 +47,15 @@ notes)
     before=$(git tag --list 'v*' --sort=-v:refname | grep -vxF "v$version" | head -n 1 || true)
     range=commits/v$version
     [ -z "$before" ] || range=compare/$before...v$version
-    said=$(awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on && /^- /' CHANGELOG.md)
-    [ -n "$said" ] || { echo "release.sh: CHANGELOG.md says nothing about $version" >&2 && exit 1; }
-    highlights=$(grep '^- \*\*' <<< "$said" | sed 's/^- /* /' || true)
+    # A tag has its day. A trial may come before the day is known.
+    if [ "${GITHUB_REF_TYPE:-branch}" = tag ] && ! grep -qxE "## \[${version//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}" CHANGELOG.md; then
+        echo "release.sh: the heading of $version in CHANGELOG.md has no day, such as 2026-12-31" >&2
+        exit 1
+    fi
+    highlights=$(awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on && /^\* \*\*[^*]+\*\*: ./' CHANGELOG.md)
     count=$(grep -c . <<< "$highlights" || true)
     [ "$count" -ge 2 ] && [ "$count" -le 4 ] ||
-        { echo "release.sh: 2 to 4 changes in CHANGELOG.md need a bold headline, found $count" >&2 && exit 1; }
+        { echo "release.sh: CHANGELOG.md has $count highlights for $version, and a release has 2 to 4" >&2 && exit 1; }
     printf '## Highlights ⭐️\n\n%s\n\n' "$highlights"
     printf "## What's Changed\n\n%s\n\n" "$(git log --no-merges --reverse --format="* %s by @%an in $url/commit/%H" ${before:+"$before"..}HEAD |
         sed 's/ by @[^@]*\[bot\] in / by @dependabot in /; s/ by @[^@]* [^@]* in https/ by @sebastienrousseau in https/')"

@@ -44,7 +44,7 @@ uninstall:
 	done
 	@rm -f -- "$(DESTDIR)/usr/share/licenses/beonux-plymouth/LICENSE"
 	@for folder in plymouth/themes/beonux plymouth/themes/beonux-porcelain licenses/beonux-plymouth; do \
-		[ ! -d "$(DESTDIR)/usr/share/$$folder" ] || rmdir --ignore-fail-on-non-empty -- "$(DESTDIR)/usr/share/$$folder"; \
+		[ ! -d "$(DESTDIR)/usr/share/$$folder" ] || rmdir -- "$(DESTDIR)/usr/share/$$folder" 2>/dev/null || :; \
 	done
 
 verify-install:

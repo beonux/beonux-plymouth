@@ -75,6 +75,15 @@ for (i = 0; i < 3; i++) {
     shown_text[i] = "";
 }
 
+// No script can ask for the language, so the system says it with a file: any
+// picture at /run/beonux/french.png. Without it the words are English.
+french = Image("../../../../../run/beonux/french.png");
+
+fun word(english, in_french) {
+    if (french) return in_french;
+    return english;
+}
+
 fun say(row, text) {
     if (text == shown_text[row]) return;
     shown_text[row] = text;
@@ -142,11 +151,11 @@ show_field(0);
 fun show_caps() {
     if (Plymouth.GetCapslockState()) {
         caps_sprite.SetOpacity(1);
-        say(1, "Caps Lock is on.");
+        say(1, word("Caps Lock is on.", "Verr Maj est activé."));
         return;
     }
     caps_sprite.SetOpacity(0);
-    if (state.wrong >= 2) say(1, "You can also type your recovery key.");
+    if (state.wrong > 0) say(1, word("You can also type your recovery key.", "Vous pouvez aussi taper votre clé de récupération."));
     else say(1, "");
 }
 
@@ -192,8 +201,8 @@ fun display_password_cb(prompt, bullets) {
         if (state.typed > 0) state.wrong = state.wrong + 1;
         state.secret = 1;
         show_field(1);
-        if (state.wrong > 0) say(0, "That did not open the disk. Please try again.");
-        else say(0, "Type your passphrase.");
+        if (state.wrong > 0) say(0, word("That did not open the disk. Please try again.", "Le disque ne s’est pas ouvert. Veuillez réessayer."));
+        else say(0, word("Type your passphrase.", "Tapez votre phrase secrète."));
     }
     state.typed = bullets;
     show_dots(bullets);
@@ -232,9 +241,9 @@ if (state.mode == "shutdown" || state.mode == "reboot") {
     state.target = 0.85;
     state.shown = 0.85;
 } else if (state.mode == "updates" || state.mode == "system-upgrade") {
-    say(0, "Installing an update. Please leave the computer on.");
+    say(0, word("Installing an update. Please leave the computer on.", "Installation d’une mise à jour. Laissez l’ordinateur allumé."));
 } else if (state.mode == "firmware-upgrade") {
-    say(0, "Updating the firmware. Please leave the computer on.");
+    say(0, word("Updating the firmware. Please leave the computer on.", "Mise à jour du micrologiciel. Laissez l’ordinateur allumé."));
 }
 
 // The mark stays until the sign-in screen takes its place.
