@@ -52,7 +52,7 @@ To follow the default of your system again, whatever it is: `sudo plymouth-set-d
 - The bar fills as the start goes on.
 - **Esc** shows the messages of the system, and hides them again.
 - An encrypted disk asks for its passphrase. Type it and press **Enter**. Each letter shows as a dot.
-- The screen says when the answer was wrong, and when **Caps Lock** is on. A recovery key works in the same field.
+- The screen says when the answer was wrong, and when **Caps Lock** is on. A recovery key works in the same field. Type it in small letters and with its dashes.
 - The words are English. They are French when any picture stands at `/run/beonux/french.png` before Plymouth starts; on Beonux the system puts it there.
 
 ## Go Back
