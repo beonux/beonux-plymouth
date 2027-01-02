@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
-# User manual
+# beonux-plymouth: user manual
 
 Beonux Plymouth is the picture your computer shows while it starts. On Beonux it is there already. This page is for another Linux.
 

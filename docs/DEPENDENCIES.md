@@ -16,7 +16,7 @@ What this repository takes from elsewhere, and why. The themes contain no code o
 | :--- | :--- |
 | Python 3.12 or later | The checks and tests. They use its standard library only. |
 | `rsvg-convert` | Draws the pictures from the SVG files, in `make assets` only. |
-| ImageMagick (`magick`) | Draws the previews for the README, and may be missing. |
+| ImageMagick (`magick`) | Draws a look at each theme for people who change it, and may be missing. |
 | `ruff` | Finds faults in the Python programs. CI installs the version that [ruff.txt](../.github/ruff.txt) pins by digest. |
 | reuse 6.3.0 | Checks that every file names its licence, in `make licences`. |
 | rust-code-analysis-cli 0.0.25 | Counts how hard a function is to read, in `make complexity`. |

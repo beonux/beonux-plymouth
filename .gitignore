@@ -1,2 +1,5 @@
 
 dist/
+
+# A look at each theme, drawn by scripts/render-assets.py. The README shows its picture from cloudcdn.pro.
+/assets/preview-*.png
