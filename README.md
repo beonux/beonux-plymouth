@@ -60,7 +60,7 @@
 
 ## Install
 
-Install both the Dusk (`beonux`) and Porcelain (`beonux-porcelain`) themes into `/usr/share/plymouth/themes` with `make install`. [`pkg/`](pkg/) has recipes for Arch, Debian and Fedora.
+`make install` puts both themes into `/usr/share/plymouth/themes`: Dusk (`beonux`) and Porcelain (`beonux-porcelain`). [`pkg/`](pkg/) has recipes for Arch, Debian and Fedora.
 
 The [user manual](docs/USER-MANUAL.md) shows how to choose a theme, how to go back, and what to do when something looks wrong. It is also [in the Beonux handbook](https://docs.beonux.com/manuals/plymouth/) from release 0.0.1 on.
 
@@ -75,7 +75,7 @@ sudo plymouth-set-default-theme -R beonux
 
 ## Requirements
 
-Runtime requires `plymouth` with the `script` module on Linux (KMS/DRM framebuffer). Regenerating PNGs from the canonical `beonux-icons` SVGs requires `rsvg-convert` and `python3` (optional `magick` for preview renders).
+The themes need Linux and `plymouth` with its `script` module. To draw the pictures again from the SVG files of `beonux-icons`, you need `rsvg-convert` and `python3`. `magick` is only for the preview.
 
 ---
 
@@ -117,6 +117,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-music](https://github.com/beonux/beonux-music) | Audio Player. In preparation. | Apps |
 | [beonux-terminal](https://github.com/beonux/beonux-terminal) | Terminal, for people who type commands. In preparation. | Apps |
 | [beonux-calculator](https://github.com/beonux/beonux-calculator) | Calculator, with exact fractions, units and a list of sums. In preparation. | Apps |
+| [beonux-app-store](https://github.com/beonux/beonux-app-store) | Apps: find and get what does a task. In preparation. | Apps |
 | [beonux-calendar](https://github.com/beonux/beonux-calendar) | Calendar, kept in one file on the computer. In preparation. | Apps |
 | [beonux-clock](https://github.com/beonux/beonux-clock) | Clock: world times, alarms, a stopwatch and timers. In preparation. | Apps |
 | [beonux-qr](https://github.com/beonux/beonux-qr) | QR codes, as a Rust library. | System |
@@ -135,19 +136,19 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 
 | Area | Capability | Status |
 | :--- | :--- | :--- |
-| Dusk & Porcelain | Deep `#0d0d18` Dusk default and `#f7f6f2` Porcelain light variant | Included |
-| HiDPI / Retina | Automatic `@2x` pictures from 2200 pixels wide or 1350 high | Included |
-| LUKS2 unlock | A field for the passphrase, with a lock and a dot for each letter, in English or French | Included |
-| TUI Details | Press `Esc` at any point during boot to reveal kernel and systemd logs | Built-in Plymouth |
+| Dusk and Porcelain | A dark ground, `#0d0d18`, and a light one, `#f7f6f2` | Included |
+| Fine screens | The `@2x` pictures from 2200 pixels wide or 1350 high | Included |
+| Encrypted disk | A field for the passphrase, with a lock and a dot for each letter, in English or French | Included |
+| Messages of the system | `Esc` shows them at any time during the start | Part of Plymouth |
 
 ---
 
 ## Ecosystem comparison
 
-| Theme | Aesthetic | HiDPI | LUKS2 Prompt |
+| Theme | What you see | On a fine screen | For an encrypted disk |
 | :--- | :---: | :---: | :---: |
-| `beonux-plymouth` | A plain `b` and a thin line | Automatic `@2x` | Pill entry + lock glyph |
-| Upstream `bgrt` | Vendor BIOS logo + spinner | Depends on firmware | Default spinner prompt |
+| `beonux-plymouth` | A plain `b` and a thin line | The `@2x` pictures | A field with a lock |
+| `bgrt`, part of Plymouth | The logo of the maker of the computer, and a spinner | As the firmware draws it | The field of `spinner` |
 
 See [the comparison](docs/COMPARISON.md) for details.
 
@@ -159,7 +160,7 @@ See [the comparison](docs/COMPARISON.md) for details.
 | :--- | ---: | :--- |
 | Files of one theme | 19 KB dark, 20 KB light | Counted from the files, and checked by a test |
 
-See [how to measure boot overhead](docs/BENCHMARKS.md).
+See [how to measure what it adds to the start](docs/BENCHMARKS.md).
 
 ---
 
@@ -167,13 +168,13 @@ See [how to measure boot overhead](docs/BENCHMARKS.md).
 
 ### A quiet start
 
-Kernel and systemd console noise stay hidden behind a uniform Dusk (`#0d0d18`) or Porcelain (`#f7f6f2`) ground with the plain **b** in the middle. The mark fades in, and a thin line below it shows how far the start is. Press **Esc** at any time to switch to the text details view.
+The messages of the system stay behind a plain ground, dark or light, with the **b** in the middle. The b fades in, and a thin line below it shows how far the start is. Press **Esc** at any time to read the messages.
 
-### Retina and 4K ready
+### Sharp on a fine screen
 
 A screen from 2200 pixels wide or 1350 high gets `logo@2x.png`, and a line and a field twice as large. So the **b** stays sharp on a laptop with a fine screen and on a 4K display.
 
-### Clean LUKS2 encryption unlock
+### A field for an encrypted disk
 
 With an encrypted disk, a field for the passphrase takes the place of the line until the disk is open. After a wrong answer it says so, and that the recovery key works too.
 
@@ -190,19 +191,19 @@ ShowDelay=0
 DeviceTimeout=5
 ```
 
-Switch to the light variant with `Theme=beonux-porcelain` and rebuild your initramfs (`mkinitcpio -P` or `mkosi`).
+For the light theme write `Theme=beonux-porcelain`. Then build your initramfs again, for example with `mkinitcpio -P`.
 
 ---
 
 ## Examples
 
-Preview the splash locally on a Linux console:
+Look at the start screen on a Linux console:
 
 ```sh
 sudo ./scripts/preview-plymouth.sh beonux 6
 ```
 
-Regenerate all 1x and 2x PNGs from the canonical SVGs:
+Draw all pictures again from the SVG files:
 
 ```sh
 make assets
@@ -212,7 +213,7 @@ make assets
 
 ## When not to use beonux-plymouth
 
-If you prefer raw scrolling kernel logs on every boot without pressing `Esc`, omit `splash` from your kernel command line instead of installing a Plymouth theme.
+Do not use it if you want to read the messages of the system at every start. Leave `splash` out of the kernel command line, and no theme is shown.
 
 ---
 
@@ -222,13 +223,13 @@ If you prefer raw scrolling kernel logs on every boot without pressing `Esc`, om
 make test
 ```
 
-`make test` checks README structure, validates both `.plymouth` descriptors and `.script` files (balanced syntax, required callbacks, PNG dimensions, and 2x HiDPI scaling), runs [tests/test_plymouth.py](tests/test_plymouth.py), and verifies a staged `DESTDIR` installation.
+`make test` checks the README and both themes: their scripts, the size of each picture, and the pictures for fine screens. It runs [tests/test_plymouth.py](tests/test_plymouth.py) and installs everything into an empty folder.
 
 ---
 
 ## Security
 
-Plymouth runs in early userspace inside the initramfs. Every asset is pre-rendered static PNG with zero external network fetches. Report security issues privately via [SECURITY.md](SECURITY.md).
+Plymouth runs in the initramfs, before the disk is open. The themes are scripts and finished pictures, and use no network. Report a vulnerability through the [security policy](SECURITY.md), not a public issue.
 
 ---
 
@@ -237,14 +238,14 @@ Plymouth runs in early userspace inside the initramfs. Every asset is pre-render
 - [Dusk theme script](themes/beonux/beonux.script)
 - [Porcelain theme script](themes/beonux-porcelain/beonux-porcelain.script)
 - [Packaging](docs/packaging.md): for the maintainers of a distribution
-- [Asset generator](scripts/render-assets.py)
+- [The program that draws the pictures](scripts/render-assets.py)
 - [Beonux Wiki](https://wiki.beonux.com)
 
 ---
 
 ## Stability guarantees
 
-Theme paths (`/usr/share/plymouth/themes/beonux` and `/usr/share/plymouth/themes/beonux-porcelain`) remain stable across `0.0.x` previews.
+Theme paths (`/usr/share/plymouth/themes/beonux` and `/usr/share/plymouth/themes/beonux-porcelain`) stay the same in every version `0.0.x`.
 
 ---
 
